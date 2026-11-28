@@ -199,4 +199,4 @@ writeFileSync(path.join(target, "index.html"), `<!doctype html>
 </html>
 `);
 
-console.log(`Created years/${year}. Add content to course-data.js, link the year from the root pages, then run npm run build:index and npm run check.`);
+console.log(`Created years/${year}. Add content to course-data.js, link the year from index.html, 404.html, and README.md, then run npm run build:index and npm run check.`);

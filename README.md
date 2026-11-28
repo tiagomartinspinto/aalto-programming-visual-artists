@@ -38,7 +38,7 @@ years/
   2024-2025/
 ```
 
-When adding a new school year, use the generator to create the folder scaffold, then add only the real course content and link it from the root `index.html`.
+When adding a new school year, use the generator to create the folder scaffold, then add only the real course content and link it from the root `index.html` and `404.html`.
 
 ## Maintenance
 
@@ -46,6 +46,7 @@ When adding a new school year, use the generator to create the folder scaffold, 
 - Start a new course folder with `npm run new:year -- YYYY-YYYY`; it creates the standard archive page, stylesheet, data file, and content folders without copying old session metadata or live links.
 - Run `npm run build:index` after changing course material.
 - Run `npm run check` before pushing. It checks generated indexes, local links, course data links, anchors, accessibility labels, visible counts, update markers, typo-prone paths, private-file patterns, and asset-size warnings.
+- `404.html` uses links that start with the GitHub Pages project path `/aalto-programming-visual-artists/` so they work from any missing URL. The server in `tools/static-server.mjs` handles that prefix and serves the 404 page; a generic server started at the repository root does not, so the 404 page appears unstyled there. If the repository is renamed or moves to a custom domain, update the path in `404.html` and `tools/static-server.mjs`.
 - Run `npm run smoke:browser` for a browser smoke test after installing Playwright locally. Set `PVA_SITE_URL` to test GitHub Pages instead of a local server.
 - Keep local scratch files, private exports, and operating-system metadata out of the repository.
 
