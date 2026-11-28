@@ -22,7 +22,7 @@
         <a href="#web-sketches">sketches</a>
         <a href="#lab">lab</a>
         <a href="#sessions">sessions</a>
-        <a href="#slides">slides</a>
+        <a href="#slides" hidden>slides</a>
         <a href="#assignments">projects</a>
         <a href="#comparison">notes</a>
       </nav>
@@ -40,8 +40,8 @@
       <section id="current-session" class="course-tools" aria-labelledby="current-session-title">
         <article class="current-session-card">
           <span class="course-tool-label">Current Session</span>
-          <h2 id="current-session-title">No current session yet</h2>
-          <p>Add one in course-data.js.</p>
+          <h2 id="current-session-title">Current session</h2>
+          <p>Turn on JavaScript to see the current session and the lists on this page.</p>
         </article>
         <article class="course-search" aria-labelledby="course-search-title">
           <span class="course-tool-label">Search</span>
@@ -52,7 +52,7 @@
               <button class="search-filter" type="button" data-search-type="all" aria-pressed="true">All</button>
               <button class="search-filter" type="button" data-search-type="session" aria-pressed="false">Sessions</button>
               <button class="search-filter" type="button" data-search-type="sketch" aria-pressed="false">Sketches</button>
-              <button class="search-filter" type="button" data-search-type="slide" aria-pressed="false">Slides</button>
+              <button class="search-filter" type="button" data-search-type="slide" aria-pressed="false" hidden>Slides</button>
             </div>
           </div>
           <p class="search-count" id="course-search-count" aria-live="polite"></p>
@@ -63,18 +63,18 @@
       <section id="web-sketches">
         <div class="section-heading">
           <h2>Web Sketches</h2>
-          <p>Add p5.js companion sketches when they are ready to run in the page.</p>
+          <p>p5.js sketches that run in this page. Open one in the Lab to change its code.</p>
         </div>
         <div class="notice">
-          <strong>Web-first where possible</strong>
-          <p>Start with embedded sketches. Open PDFs or Processing files when source material is needed.</p>
+          <strong>Start in the browser</strong>
+          <p>Try the embedded sketches first, then open the Processing code to compare.</p>
         </div>
         <div class="web-grid"></div>
       </section>
       <section id="lab">
         <div class="section-heading">
           <h2>Sketch Lab</h2>
-          <p>Add Lab files after the year has browser sketches to edit.</p>
+          <p>Edit a web sketch's JavaScript in the browser and run it again.</p>
         </div>
         <div class="feature-grid">
           <article class="feature-card">
@@ -94,21 +94,21 @@
       <section id="sessions">
         <div class="section-heading">
           <h2>Sessions</h2>
-          <p>Use a session page when the week's slides, sketches, and Processing material are ready together.</p>
+          <p>Each session page gathers that week's sketches and Processing files.</p>
         </div>
         <div class="sessions"></div>
       </section>
       <section id="slides">
         <div class="section-heading">
           <h2>Slide Decks</h2>
-          <p>Choose a session deck and open it as a PDF.</p>
+          <p>Session slide decks open as PDFs.</p>
         </div>
-        <div class="slides-reader" aria-label="Slide deck selector">
+        <div class="slides-reader is-empty" aria-label="Slide deck selector">
           <div class="slide-controls">
-            <p class="slide-list-label">No slide decks have been added yet.</p>
+            <p class="slide-list-label">There are no slide decks for 2026-2027 yet.</p>
             <ul class="slide-fallback-list" aria-label="Slide deck PDF links"></ul>
           </div>
-          <div class="slide-viewer">
+          <div class="slide-viewer" hidden>
             <div class="slide-viewer-bar">
               <strong id="slide-title">No slides yet</strong>
               <div class="slide-actions">

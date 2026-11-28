@@ -88,15 +88,19 @@
     const direct = byId("slide-direct-link");
     const message = byId("slide-panel-message");
     if (!controls || !title || !direct) return;
-    if (!data.slides?.length) {
-      controls.innerHTML = '<p class="slide-list-label">No slide decks have been added yet.</p>';
-      title.textContent = "No slides yet";
-      direct.removeAttribute("href");
-      if (message) message.textContent = "Slide decks will appear here when they are ready.";
+    const reader = document.querySelector(".slides-reader");
+    const hasSlides = Boolean(data.slides?.length);
+    // Without decks, only the "no slide decks" line stays; nothing offers slides.
+    document.querySelectorAll('nav a[href="#slides"], [data-search-type="slide"], .slide-viewer').forEach((element) => {
+      element.hidden = !hasSlides;
+    });
+    reader?.classList.toggle("is-empty", !hasSlides);
+    if (!hasSlides) {
+      controls.innerHTML = `<p class="slide-list-label">There are no slide decks for ${html(data.year)} yet.</p>`;
       return;
     }
 
-    document.querySelector(".slides-reader")?.classList.add("is-enhanced");
+    reader?.classList.add("is-enhanced");
     controls.setAttribute("aria-label", "Slide deck controls");
     controls.innerHTML = [
       '<p class="slide-list-label">Choose a session deck</p>',
@@ -243,7 +247,7 @@
       return;
     }
     activeNavHoldId = "";
-    const sections = [...document.querySelectorAll('nav a[href^="#"]')]
+    const sections = [...document.querySelectorAll('nav a[href^="#"]:not([hidden])')]
       .map((link) => document.querySelector(link.getAttribute("href")))
       .filter(Boolean);
     const line = Math.min(window.innerHeight * 0.36, 280);

@@ -710,6 +710,29 @@ iframe {
   }
 }
 
+/* A year without slide decks hides the controls and keeps the one-line notice. */
+nav a[hidden],
+.slide-viewer[hidden] {
+  display: none;
+}
+
+.slides-reader.is-empty {
+  grid-template-columns: 1fr;
+}
+
+.slides-reader.is-empty .slide-controls {
+  border: 0;
+}
+
+.slides-reader.is-empty .slide-list-label {
+  display: block;
+  margin: 0;
+}
+
+.slides-reader.is-empty .slide-fallback-list {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

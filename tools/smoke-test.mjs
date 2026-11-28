@@ -228,6 +228,17 @@ async function checkSearch(page, yearInfo) {
   await expectAtLeastCount(page, ".search-result-link", 1, `${yearInfo.year} sketch search for "${term}"`);
 }
 
+// A year without decks says so and offers no slide navigation, filter, or viewer.
+async function expectNoSlideControls(page, label) {
+  for (const selector of ['nav a[href="#slides"]', '[data-search-type="slide"]', ".slide-viewer"]) {
+    if (await page.locator(selector).isVisible()) throw new Error(`${label} shows ${selector} with zero slide decks`);
+  }
+  const notice = page.locator("#slides .slide-list-label");
+  if (!(await notice.isVisible()) || !(await notice.textContent())?.includes("no slide decks")) {
+    throw new Error(`${label} is missing a visible "no slide decks" message`);
+  }
+}
+
 async function expectSlideReader(page, yearInfo) {
   const { year, slidesCount } = yearInfo;
   await page.goto(site(yearInfo.urlPath), { waitUntil: "domcontentloaded" });
@@ -244,8 +255,7 @@ async function expectSlideReader(page, yearInfo) {
     if ((await page.locator("#slide-select").count()) !== 0) {
       throw new Error(`${year} should not show a slide selector with zero slide decks`);
     }
-    const message = (await page.locator("#slide-panel-message").textContent())?.trim();
-    if (!message) throw new Error(`${year} is missing a placeholder Slide Decks message`);
+    await expectNoSlideControls(page, year);
     return;
   }
 
@@ -298,6 +308,7 @@ async function checkFallbackSlideList(browser, yearInfo, viewport) {
       if ((await page.locator(".slide-controls a[href$='.pdf']").count()) !== 0) {
         throw new Error(`${year} no-JS fallback should not list slide decks when there are none`);
       }
+      await expectNoSlideControls(page, `${year} no-JS ${viewport.width}px`);
     } else {
       await expectCount(page, ".slide-controls a[href$='.pdf']", slidesCount, `${year} fallback slide links`);
       if (!(await page.locator(".slide-controls").isVisible())) throw new Error(`${year} fallback slide controls are not visible without JavaScript`);
@@ -333,6 +344,8 @@ async function checkResponsiveSlideControls(page, yearInfo, viewport) {
       return reader.scrollWidth <= reader.clientWidth + 1 && (!controls || controls.scrollWidth <= controls.clientWidth + 1);
     });
     if (!fits) throw new Error(`${year} ${viewport.width}px slide controls overflow their panel`);
+  } else {
+    await expectNoSlideControls(page, `${year} ${viewport.width}px`);
   }
   await expectNoHorizontalOverflow(page, `${year} JS ${viewport.width}px`);
 }
