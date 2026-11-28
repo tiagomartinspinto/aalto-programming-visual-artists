@@ -384,6 +384,231 @@ async function checkAllLabSketchesLoad(page, labYear) {
   }
 }
 
+// --- Shared Lab behaviour, checked in every year that has a Lab -------------
+
+async function openLab(page, yearInfo, sketchId) {
+  await page.goto(site(`${yearInfo.urlPath}web/lab.html?sketch=${sketchId}`), { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("#code:not([readonly])", { timeout: 10000 });
+}
+
+function expectEqual(actual, expected, label) {
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+    throw new Error(`${label}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
+  }
+}
+
+async function runLabCode(page, source) {
+  await page.locator("#code").fill(source);
+  await page.locator("#run-button").click();
+  await page.waitForSelector("#preview canvas", { timeout: 10000 });
+}
+
+const eventCallbacks = [
+  "mousePressed", "mouseReleased", "mouseClicked", "doubleClicked", "mouseMoved", "mouseDragged", "mouseWheel",
+  "keyPressed", "keyReleased", "keyTyped", "touchStarted", "touchMoved", "touchEnded", "windowResized",
+];
+
+// Records which callbacks p5 called, and whether p5 ever saw input state.
+const recordingSketch = [
+  "window.labSeen = new Set(); window.labState = false;",
+  "function setup() { createCanvas(200, 200); }",
+  "function draw() { if (mouseIsPressed || keyIsPressed) window.labState = true; }",
+  ...eventCallbacks.map((name) => `function ${name}() { window.labSeen.add("${name}"); }`),
+].join("\n");
+
+const seenCallbacks = (page) => page.evaluate(() => [...window.labSeen].sort());
+
+async function useSketch(page) {
+  const box = await page.locator("#preview canvas").boundingBox();
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x - 20, y - 20);
+  await page.mouse.move(x, y, { steps: 3 });
+  await page.mouse.down();
+  await page.waitForTimeout(100);
+  await page.mouse.move(x + 20, y + 20, { steps: 3 });
+  await page.mouse.up();
+  await page.mouse.dblclick(x, y);
+  await page.mouse.wheel(0, 20);
+  await page.keyboard.press("a", { delay: 100 });
+  const touch = await page.context().newCDPSession(page);
+  await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+  await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + 30, y: y + 30 }] });
+  await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await touch.detach();
+}
+
+async function checkLabCallbacks(page, yearInfo, sketchId) {
+  const { year } = yearInfo;
+  await openLab(page, yearInfo, sketchId);
+  await runLabCode(page, recordingSketch);
+  await useSketch(page);
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await page.waitForTimeout(300);
+  expectEqual(await seenCallbacks(page), [...eventCallbacks].sort(), `${year} Lab p5 event callbacks`);
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  for (const name of ["mouseReleased", "keyReleased", "mouseWheel", "windowResized"]) {
+    await runLabCode(page, `function setup() { createCanvas(200, 200); }\nfunction ${name}() { throw new Error("Smoke ${name}"); }`);
+    await useSketch(page);
+    await page.setViewportSize({ width: 1100, height: 800 });
+    await page.waitForTimeout(300);
+    const text = await page.locator("#status").textContent();
+    if (text !== `Error in ${name}(): Smoke ${name}`) throw new Error(`${year} Lab did not report an error in ${name}(): "${text}"`);
+    await page.setViewportSize({ width: 1280, height: 800 });
+  }
+}
+
+async function checkLabInputIsolation(page, yearInfo, sketchId) {
+  const { year } = yearInfo;
+  await openLab(page, yearInfo, sketchId);
+  await runLabCode(page, recordingSketch);
+  const expectNoInput = async (label) => {
+    await page.waitForTimeout(100);
+    expectEqual(await seenCallbacks(page), [], `${year} Lab ${label} reached the sketch`);
+    expectEqual(await page.evaluate(() => window.labState), false, `${year} Lab ${label} changed mouseIsPressed or keyIsPressed`);
+  };
+  const typeAtEnd = async (text) => {
+    await page.locator("#code").click();
+    await page.locator("#code").evaluate((editor) => editor.setSelectionRange(editor.value.length, editor.value.length));
+    await page.keyboard.type(text, { delay: 50 });
+  };
+
+  await typeAtEnd("\n// itgb");
+  await page.mouse.wheel(0, 20);
+  await page.locator("#code").dblclick();
+  await page.locator("#sketch-select").focus();
+  await page.keyboard.press("Shift");
+  await expectNoInput("editor and picker input");
+
+  // Each Run starts a fresh recording.
+  await page.locator("#run-button").click();
+  await expectNoInput("clicking Run");
+  await page.locator("#run-button").press("Enter");
+  await expectNoInput("pressing Enter on Run");
+
+  // A drag that starts in the editor and ends over the sketch.
+  const editor = await page.locator("#code").boundingBox();
+  const canvas = await page.locator("#preview canvas").boundingBox();
+  await page.mouse.move(editor.x + 20, editor.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(editor.x + 40, editor.y + 40);
+  await page.evaluate(() => window.labSeen.clear());
+  await page.mouse.move(canvas.x + 20, canvas.y + 20);
+  await page.mouse.move(canvas.x + 40, canvas.y + 40, { steps: 3 });
+  await page.mouse.up();
+  await expectNoInput("a drag from the editor");
+
+  // Clicking the preview moves the keyboard from the editor to the sketch.
+  await runLabCode(page, `${recordingSketch}\nfunction mousePressed() { window.labSeen.add("mousePressed"); return false; }`);
+  await page.locator("#code").click();
+  const before = await page.locator("#code").inputValue();
+  await page.locator("#preview canvas").click();
+  await page.keyboard.press("t");
+  expectEqual((await seenCallbacks(page)).includes("keyPressed"), true, `${year} Lab key after clicking the preview`);
+  expectEqual(await page.locator("#code").inputValue(), before, `${year} Lab key after clicking the preview typed into the editor`);
+  // A key held while focus leaves the sketch is still released.
+  await page.keyboard.down("a");
+  await page.evaluate(() => window.labSeen.clear());
+  await page.locator("#code").focus();
+  await page.keyboard.up("a");
+  await page.waitForTimeout(100);
+  expectEqual(await page.evaluate(() => window.labSeen.has("keyReleased")), true, `${year} Lab held key release`);
+}
+
+async function checkLabSavedEdits(context, yearInfo, sketchId, otherId) {
+  const { year } = yearInfo;
+  const page = await context.newPage();
+  let acceptDialog = false;
+  page.on("dialog", (dialog) => (acceptDialog ? dialog.accept() : dialog.dismiss()));
+  const code = page.locator("#code");
+  const edited = "function setup() { createCanvas(100, 100); }\n// my version";
+
+  await openLab(page, yearInfo, sketchId);
+  const course = await code.inputValue();
+  await code.fill(edited);
+  await page.locator("#sketch-select").selectOption(otherId);
+  await page.waitForSelector("#code:not([readonly])");
+  if ((await code.inputValue()) === edited) throw new Error(`${year} Lab showed one sketch's edits in another`);
+  await page.locator("#sketch-select").selectOption(sketchId);
+  await page.waitForSelector("#code:not([readonly])");
+  expectEqual(await code.inputValue(), edited, `${year} Lab edits after switching sketches`);
+
+  await openLab(page, yearInfo, sketchId);
+  expectEqual(await code.inputValue(), edited, `${year} Lab edits after reload`);
+  expectEqual(await page.locator("#preview canvas").count(), 0, `${year} Lab must not run saved edits on its own`);
+  await page.locator("#run-button").click();
+  await page.waitForSelector("#preview canvas");
+
+  const [download] = await Promise.all([page.waitForEvent("download"), page.locator("#download-button").click()]);
+  expectEqual(download.suggestedFilename(), `${year}-${sketchId}.js`, `${year} Lab download name`);
+  expectEqual(readFileSync(await download.path(), "utf8"), edited, `${year} Lab download content`);
+
+  await page.locator("#reset-button").click();
+  expectEqual(await code.inputValue(), edited, `${year} Lab cancelled Reset`);
+  acceptDialog = true;
+  await page.locator("#reset-button").click();
+  expectEqual(await code.inputValue(), course, `${year} Lab Reset to course version`);
+  await openLab(page, yearInfo, sketchId);
+  expectEqual(await code.inputValue(), course, `${year} Lab course version after Reset and reload`);
+  expectEqual(await page.evaluate(() => localStorage.length), 0, `${year} Lab storage after Reset`);
+  await page.close();
+}
+
+async function checkLabWithoutStorage(browser, yearInfo, sketchId, otherId) {
+  const context = await browser.newContext();
+  await context.addInitScript(() => {
+    Storage.prototype.setItem = () => { throw new Error("blocked"); };
+  });
+  const page = await context.newPage();
+  try {
+    await openLab(page, yearInfo, sketchId);
+    await page.locator("#code").fill("// unsaved version");
+    if (!(await page.locator("#status").textContent()).includes("not saving your edits")) {
+      throw new Error(`${yearInfo.year} Lab did not warn that edits cannot be saved`);
+    }
+    await page.locator("#sketch-select").selectOption(otherId);
+    await page.waitForSelector("#code:not([readonly])");
+    await page.locator("#sketch-select").selectOption(sketchId);
+    await page.waitForSelector("#code:not([readonly])");
+    expectEqual(await page.locator("#code").inputValue(), "// unsaved version", `${yearInfo.year} Lab edits without storage`);
+  } finally {
+    await context.close();
+  }
+}
+
+async function checkLabLayoutAndText(page, yearInfo) {
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const sketch of yearInfo.data.sketches || []) {
+    await openLab(page, yearInfo, sketch.id);
+    await expectNoHorizontalOverflow(page, `${yearInfo.year} Lab "${sketch.id}" at 320px`);
+    const meta = await page.locator("#sketch-meta").textContent();
+    if (!meta.startsWith(`${sketch.session}. `) || !/^[A-Z]/.test(meta.slice(sketch.session.length + 2))) {
+      throw new Error(`${yearInfo.year} Lab description should start with a capital letter: "${meta}"`);
+    }
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+}
+
+async function checkLab(browser, yearInfo) {
+  const [first, second] = yearInfo.data.sketches || [];
+  if (!second) return;
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, hasTouch: true, acceptDownloads: true });
+  try {
+    const page = await context.newPage();
+    await checkLabLayoutAndText(page, yearInfo);
+    await checkLabCallbacks(page, yearInfo, first.id);
+    await page.evaluate(() => localStorage.clear());
+    await checkLabInputIsolation(page, yearInfo, first.id);
+    await page.evaluate(() => localStorage.clear());
+    await page.close();
+    await checkLabSavedEdits(context, yearInfo, first.id, second.id);
+  } finally {
+    await context.close();
+  }
+  await checkLabWithoutStorage(browser, yearInfo, first.id, second.id);
+}
+
 // --- Historical regression test ----------------------------------------------
 // Pinned to one known year/sketch instead of the generic discovery above,
 // because it checks one exact interaction (a mouse click recoloring the
@@ -555,6 +780,8 @@ async function checkParticlesFollowSafetyNet(browser) {
 const { chromium } = await loadPlaywright();
 const browser = await chromium.launch();
 const page = await browser.newPage();
+// Reset to course version asks before deleting edits.
+page.on("dialog", (dialog) => dialog.accept());
 
 try {
   const years = discoverYears();
@@ -673,6 +900,10 @@ try {
     await checkAllLabSketchesLoad(page, labYear);
   } else {
     console.warn("No published year has a Lab page yet; skipping the Lab regression check.");
+  }
+
+  for (const yearInfo of years.filter((y) => y.hasLab)) {
+    await checkLab(browser, yearInfo);
   }
 
   await checkBouncingBallLabRegression(browser);

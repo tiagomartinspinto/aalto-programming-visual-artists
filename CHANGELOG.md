@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-28 (Lab classroom fixes)
+
+- The Lab now calls every p5.js event callback a sketch defines (`mouseReleased`, `mouseDragged`, `keyReleased`, `touchStarted`, `windowResized`, and the rest), with the same error reporting as `setup()` and `draw()`.
+- Mouse, touch, and keyboard input now reaches a sketch only from the preview (keys also work while nothing on the page has focus), so typing in the editor or clicking buttons no longer triggers it.
+- Edits are kept in the browser per academic year and sketch, and can be downloaded. Saved edits are loaded into the editor but not run until the student presses Run, so an endless loop cannot lock the page on reload. Reset to course version asks before deleting edits.
+- Sketch descriptions start with a capital letter, and the Lab no longer scrolls sideways on 320px screens.
+- All changes are in the shared `assets/lab.js` and `assets/ascii-skin.css`; no year folder changed.
+
 ## 2026-11-28 (404 page recovery)
 
 - Fixed the 404 page at nested missing URLs, where it loaded unstyled and its recovery links led to further 404s. Its local paths now start with the GitHub Pages project path.

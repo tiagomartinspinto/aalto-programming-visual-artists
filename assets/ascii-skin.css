@@ -519,6 +519,20 @@ code {
   font-weight: 900 !important;
 }
 
+/*
+ * The Lab's sketch picker is otherwise as wide as its longest option, which
+ * pushes a 320px screen into horizontal scrolling. The column holding it must
+ * also be allowed to be narrower than its content.
+ */
+main > section.stage {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#sketch-select {
+  min-width: 0;
+  max-width: 100%;
+}
+
 /* Sketch pages put their title in a narrow side column. */
 aside h1 {
   font-size: 28px !important;
