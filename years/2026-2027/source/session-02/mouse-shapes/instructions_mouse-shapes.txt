@@ -3,8 +3,10 @@ Session 02 - Mouse Shapes
 
 You have been given a working sketch where a circle and a square react
 to the mouse. Your task is to find where that reaction actually
-happens, then change it. If something stops working, read the error
-message, find the line it points to, and try again.
+happens, then change it. If something stops working, look again at
+what you changed last, read the error message if there is one, and try
+again. The browser Lab shows messages under the code, without a line
+number. Processing points to a line in your code.
 
 ---
 
@@ -74,7 +76,11 @@ STEP 8 - Add One Click-Driven Change
 
 Add a mousePressed() function (see Color House for the pattern) that
 changes one variable - for example circleSize - to a new random value
-every time you click.
+every time you click. If a line in draw() already sets that variable
+every frame (as in Step 4 or 5), remove that line first, or your new
+value is replaced immediately.
+
+In Processing, write it as void mousePressed().
 
 ---
 
@@ -87,12 +93,16 @@ map() rather than inventing a new technique.
 
 DEBUGGING MOMENT
 
-If your sketch stops drawing after adding a new map() call, check
-that you passed exactly five values in the right order: the input
-value, the input range (two numbers), and the output range (two
-numbers). A missing number is one of the most common map() mistakes,
-and Processing/the browser console will usually name the function
-that received too few arguments.
+If a shape disappears or a color goes wrong after you add or change a
+map() call, check that you passed exactly five values in the right
+order: the input value, the input range (two numbers), and the output
+range (two numbers). A missing number is one of the most common map()
+mistakes.
+
+The browser Lab reports no error for this. map() quietly returns NaN
+("not a number"), and whatever uses that result misbehaves - a circle
+with a NaN size is simply not drawn. Processing does report it: the
+sketch will not run, and the message names map().
 
 ---
 

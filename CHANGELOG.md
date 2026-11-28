@@ -8,6 +8,12 @@
 - Sketch descriptions start with a capital letter, and the Lab no longer scrolls sideways on 320px screens.
 - All changes are in the shared `assets/lab.js` and `assets/ascii-skin.css`; no year folder changed.
 
+## 2026-11-28 (404 page recovery)
+
+- Fixed the 404 page at nested missing URLs, where it loaded unstyled and its recovery links led to further 404s. Its local paths now start with the GitHub Pages project path.
+- Added 2026-2027 to the 404 page navigation and recovery links. `npm run check` now fails if a year is missing there or a 404 link is relative or broken.
+- The local static server now answers under the project path and serves `404.html` for missing files.
+
 ## 2026-09-23 (shared design shell repair)
 
 - Fixed the page header on every session, project, and Lab page in all three academic years: those pages use a bare `<header>` that the shared ASCII skin did not cover, so it kept its per-year dark translucent backdrop and rendered the black site title and `[DIR]` navigation at about 1.3:1 contrast. `assets/ascii-skin.css` now styles any page's own header (`body > header`) as the same white bordered bar as the home and year pages (21:1), and the Lab's current-location item gets the standard marker instead of a tinted one.
