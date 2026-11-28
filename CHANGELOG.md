@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-28 (Lab classroom fixes)
+
+- The Lab now calls every p5.js event callback a sketch defines (`mouseReleased`, `mouseDragged`, `keyReleased`, `touchStarted`, `windowResized`, and the rest), with the same error reporting as `setup()` and `draw()`.
+- Mouse, touch, and keyboard input now reaches a sketch only from the preview (keys also work while nothing on the page has focus), so typing in the editor or clicking buttons no longer triggers it.
+- Edits are kept in the browser per academic year and sketch, and can be downloaded. Saved edits are loaded into the editor but not run until the student presses Run, so an endless loop cannot lock the page on reload. Reset to course version asks before deleting edits.
+- Sketch descriptions start with a capital letter, and the Lab no longer scrolls sideways on 320px screens.
+- All changes are in the shared `assets/lab.js` and `assets/ascii-skin.css`; no year folder changed.
+
 ## 2026-09-23 (shared design shell repair)
 
 - Fixed the page header on every session, project, and Lab page in all three academic years: those pages use a bare `<header>` that the shared ASCII skin did not cover, so it kept its per-year dark translucent backdrop and rendered the black site title and `[DIR]` navigation at about 1.3:1 contrast. `assets/ascii-skin.css` now styles any page's own header (`body > header`) as the same white bordered bar as the home and year pages (21:1), and the Lab's current-location item gets the standard marker instead of a tinted one.
