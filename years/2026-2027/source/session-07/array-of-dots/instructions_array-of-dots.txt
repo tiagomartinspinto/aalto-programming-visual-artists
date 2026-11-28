@@ -20,6 +20,9 @@ Find dots near the top of the file. const dots = []; starts it empty.
 An array is one variable that can hold many values - here, many click
 positions, one per click.
 
+In Processing, the line is
+ArrayList<PVector> dots = new ArrayList<PVector>();
+
 ---
 
 STEP 3 - Find Where a Dot Gets Added
@@ -28,6 +31,8 @@ Find mousePressed(). Every click adds one more position to the array
 with push(). Nothing is drawn here - mousePressed() only changes what
 the array holds.
 
+In Processing, the method is add() instead of push().
+
 ---
 
 STEP 4 - Find the Loop That Draws Them All
@@ -35,6 +40,8 @@ STEP 4 - Find the Loop That Draws Them All
 Find the for loop in draw(). dots.length is however many dots exist
 right now, so the loop always visits every single one, whether that
 is zero, one, or fifty.
+
+In Processing, write dots.size() instead of dots.length.
 
 ---
 
