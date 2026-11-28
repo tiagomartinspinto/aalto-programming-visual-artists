@@ -1,0 +1,11 @@
+# Store and check out text files with LF line endings.
+* text=auto eol=lf
+
+# Never convert binary course assets.
+*.gif binary
+*.jpg binary
+*.jpeg binary
+*.mp3 binary
+*.mp4 binary
+*.pdf binary
+*.png binary
