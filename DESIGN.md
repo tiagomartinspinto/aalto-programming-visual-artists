@@ -143,8 +143,8 @@ Use these names. Extend an existing component before inventing a new one.
 - **Notice.** A content block with a bold lead phrase, for guidance.
 - **Sketch page.** The running sketch on graph paper beside a narrow column
   with the path navigation, title, one-line purpose, and actions.
-- **Lab stage.** The sketch picker, Run and Reset actions, and the running
-  result on graph paper.
+- **Lab stage.** The sketch picker, Run, Reset, and Download actions, and
+  the running result on graph paper.
 - **Lab editor.** Title, one-line purpose, related links, the framed code
   editor, and the status line. A framed privacy note sits above stage and
   editor.
