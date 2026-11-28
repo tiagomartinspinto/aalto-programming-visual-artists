@@ -58,7 +58,10 @@ STEP 7 - Add a Fourth Shape Type
 
 shapeType picks between 0, 1, and 2 (ellipse, rectangle, triangle).
 Add a fourth option - for example a line or a small cluster of
-points - and update int(random(3)) to int(random(4)).
+points - and update floor(random(3)) to floor(random(4)).
+
+In Processing, the same line reads int(random(3)); change it to
+int(random(4)).
 
 ---
 
@@ -67,6 +70,8 @@ STEP 8 - Debugging Moment: A Parameter Nothing Uses
 Add a fourth parameter called opacity to drawAbstractShape(x, y, size,
 opacity), and pass a random value for it from every call in draw(),
 for example random(50, 255). Run it and click a few times.
+
+In Processing, the new parameter needs a type: float opacity.
 
 Nothing changes - every shape still looks the same as before, even
 though you are now passing a different opacity to every single call.

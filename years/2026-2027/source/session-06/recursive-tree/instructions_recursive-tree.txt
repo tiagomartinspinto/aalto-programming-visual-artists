@@ -46,10 +46,16 @@ shorter and shorter branches forever. Trace it in your head:
 
 STEP 5 - Change the Branch-Length Multiplier
 
-Change 0.67 (in both recursive calls) to a value between 0.5 and 0.85
+Change 0.67 (in both recursive calls) to a value between 0.5 and 0.74
 and run it. A number closer to 1 keeps branches longer for more
 levels, so the tree gets denser; a smaller number makes it thin out
 faster.
+
+Now try 0.8. A large part of the left side goes missing. The sketch has
+a safety limit, MAX_BRANCH_CALLS (maxBranchCalls in Processing): after
+4000 calls to branch() in one frame, nothing more is drawn. One side is
+drawn first, so the other side is what gets cut. This is the limit
+doing its job, not a mistake in your code.
 
 ---
 
@@ -63,7 +69,8 @@ Change the 25 or the 10 inside radians(25 + sin(frameCount * 0.02) *
 STEP 7 - Change the Stopping Threshold
 
 Change 8 in the base case to a larger number (the tree stops sooner,
-fewer levels) or a smaller one (more levels, finer branches).
+fewer levels) or a smaller one (more levels, finer branches). A very
+small number, such as 2, also reaches the safety limit from Step 5.
 
 ---
 
@@ -81,6 +88,9 @@ so both calls rotate the same way:
   rotate(angle);   // was rotate(-angle);
   branch(length * 0.67, angle);
   pop();
+
+In Processing, these are pushMatrix() and popMatrix() instead of
+push() and pop().
 
 Run it. The sketch will not crash and no error will appear - but the
 tree will curl into a single spiral-like arm instead of forking into
