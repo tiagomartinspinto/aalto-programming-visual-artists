@@ -23,7 +23,7 @@ Before a change to curriculum design, site structure, or teaching material, read
 6. Keep slide decks in `slides/` using names like `session-01.pdf`.
 7. Add `sessions/session-XX/` pages for weekly entry points.
 8. Add browser sketches under `web/` only when they are useful companions to the Processing source.
-9. Link the new year from the root `index.html` and `README.md`.
+9. Link the new year from the root `index.html`, `README.md`, and both link lists in `404.html` (navigation and recovery links). Links in `404.html` start with the GitHub Pages project path `/aalto-programming-visual-artists/`.
 10. Run `npm run build:index` and `npm run check`.
 
 The generator creates a blank year landing page with the same section order as existing years, `course-data.js`, `year.css`, and the expected content folders. It does not invent sessions, project text, Lab files, or root-page links; add those deliberately when the year is ready to publish.

@@ -5,6 +5,12 @@ import path from "node:path";
 // A minimal static file server for local browser smoke testing. No
 // framework is needed for serving a static GitHub Pages repository, so this
 // uses only node:http and node:fs.
+
+// GitHub Pages publishes this repository under its project path. The local
+// server answers both at "/" and under this prefix, so the absolute links in
+// 404.html work locally too.
+export const siteBasePath = "/aalto-programming-visual-artists/";
+
 const mimeTypes = new Map([
   [".html", "text/html; charset=utf-8"],
   [".js", "text/javascript; charset=utf-8"],
@@ -28,7 +34,8 @@ const mimeTypes = new Map([
 
 function resolveFile(rootDir, requestUrl) {
   const decoded = decodeURIComponent((requestUrl || "/").split("?")[0].split("#")[0]);
-  const resolved = path.normalize(path.join(rootDir, decoded));
+  const sitePath = decoded.startsWith(siteBasePath) ? decoded.slice(siteBasePath.length - 1) : decoded;
+  const resolved = path.normalize(path.join(rootDir, sitePath));
   if (resolved !== rootDir && !resolved.startsWith(rootDir + path.sep)) return null; // block path traversal
   let filePath = resolved;
   try {
@@ -50,8 +57,11 @@ export function startStaticServer({ rootDir, preferredPort = 8123 }) {
     const server = createServer((request, response) => {
       const filePath = resolveFile(rootDir, request.url);
       if (!filePath || !existsSync(filePath)) {
-        response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-        response.end("Not found");
+        // Like GitHub Pages, answer a missing URL with the site's 404 page.
+        const errorPage = resolveFile(rootDir, "/404.html");
+        response.writeHead(404, { "Content-Type": `text/${errorPage ? "html" : "plain"}; charset=utf-8` });
+        if (errorPage) createReadStream(errorPage).pipe(response);
+        else response.end("Not found");
         return;
       }
       const contentType = mimeTypes.get(path.extname(filePath).toLowerCase()) || "application/octet-stream";

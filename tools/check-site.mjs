@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { loadCourseData as loadCourseDataRaw } from "./course-data-loader.mjs";
+import { siteBasePath } from "./static-server.mjs";
 
 const root = process.cwd();
 const errors = [];
@@ -111,6 +112,17 @@ function checkLocalTarget(sourceFile, value) {
   if (!existsSync(target)) errors.push(`${relative(sourceFile)} references missing target: ${value}`);
 }
 
+// 404.html is served at any missing URL depth, where a relative path would
+// resolve under the missing path. Its local targets must use the project path.
+function checkErrorPageTarget(sourceFile, value) {
+  if (value.startsWith("#") || isExternal(value)) return;
+  if (!value.startsWith(siteBasePath)) {
+    errors.push(`404.html must start local paths with ${siteBasePath}: ${value}`);
+    return;
+  }
+  checkLocalTarget(sourceFile, `./${value.slice(siteBasePath.length)}`);
+}
+
 function checkHtml(filePath) {
   const html = readFileSync(filePath, "utf8");
   const rel = relative(filePath);
@@ -131,7 +143,8 @@ function checkHtml(filePath) {
   }
 
   for (const match of html.matchAll(/\b(?:href|src|data-src|data-pdf)=["']([^"']+)["']/gi)) {
-    checkLocalTarget(filePath, match[1]);
+    if (rel === "404.html") checkErrorPageTarget(filePath, match[1]);
+    else checkLocalTarget(filePath, match[1]);
   }
 
   const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/gi)].map((match) => match[1]));
@@ -412,6 +425,10 @@ function checkCounts() {
   const courseIndex = existsSync(courseIndexPath) ? readFileSync(courseIndexPath, "utf8") : "";
   if (!courseIndex) errors.push("COURSE_INDEX.md is missing; run npm run build:index");
 
+  const errorHtml = readFileSync(path.join(root, "404.html"), "utf8");
+  const errorNav = errorHtml.match(/<nav\b[\s\S]*?<\/nav>/i)?.[0] || "";
+  const errorActions = errorHtml.match(/<div\b[^>]*\bclass=["']actions["'][^>]*>[\s\S]*?<\/div>/i)?.[0] || "";
+
   for (const year of countDirectories(path.join(root, "years")) ? readdirSync(path.join(root, "years")) : []) {
     const yearPath = path.join(root, "years", year);
     if (!isDirectory(yearPath)) continue;
@@ -428,6 +445,13 @@ function checkCounts() {
       errors.push(`index.html is missing a course-directory link to ${yearHref}`);
     } else if (!homeEntry[0].includes(`${sessions} sessions`)) {
       errors.push(`index.html link for ${year} does not show its own session count "${sessions} sessions"`);
+    }
+
+    // 404.html must offer this year in both its navigation and recovery links.
+    for (const [place, markup] of [["navigation", errorNav], ["recovery links", errorActions]]) {
+      if (!markup.includes(`href="${siteBasePath}${yearHref}"`)) {
+        errors.push(`404.html ${place} is missing a link to ${siteBasePath}${yearHref}`);
+      }
     }
 
     // README.md must reference this exact year, not just some year.
