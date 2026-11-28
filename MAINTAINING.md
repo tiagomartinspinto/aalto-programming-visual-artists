@@ -20,7 +20,7 @@ Before a change to curriculum design, site structure, or teaching material, read
 3. Add Lab files only after the year has browser sketches to edit; do not leave links to missing Lab pages.
 4. Leave `years/YYYY-YYYY/year.css` as generated unless the year needs its own style variables. The rendered look of every year comes from the shared shell, `assets/ascii-skin.css`, so interface changes belong there and follow [DESIGN.md](DESIGN.md); a new year does not need its own palette.
 5. Keep original Processing/source material in `source/session-XX/`.
-6. Keep slide decks in `slides/` using names like `session-01.pdf`.
+6. Keep slide decks in `slides/` using names like `session-01.pdf`. A new year page hides its slide controls until decks exist; when adding the first one, also remove `hidden` and `is-empty` from the slide elements in the year's `index.html` and add a link per deck to `.slide-fallback-list`.
 7. Add `sessions/session-XX/` pages for weekly entry points.
 8. Add browser sketches under `web/` only when they are useful companions to the Processing source.
 9. Link the new year from the root `index.html`, `README.md`, and both link lists in `404.html` (navigation and recovery links). Links in `404.html` start with the GitHub Pages project path `/aalto-programming-visual-artists/`.

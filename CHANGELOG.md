@@ -14,6 +14,11 @@
 - Added 2026-2027 to the 404 page navigation and recovery links. `npm run check` now fails if a year is missing there or a 404 link is relative or broken.
 - The local static server now answers under the project path and serves `404.html` for missing files.
 
+## 2026-11-28 (year page text and empty slides)
+
+- Replaced maintainer-facing scaffold text on the 2026-2027 year page, and in the `new:year` template, with student-facing text.
+- A year with no slide decks now hides the slides nav item, the Slides search filter, and the deck viewer, and keeps a single "no slide decks yet" message. Years with decks are unchanged.
+
 ## 2026-09-23 (shared design shell repair)
 
 - Fixed the page header on every session, project, and Lab page in all three academic years: those pages use a bare `<header>` that the shared ASCII skin did not cover, so it kept its per-year dark translucent backdrop and rendered the black site title and `[DIR]` navigation at about 1.3:1 contrast. `assets/ascii-skin.css` now styles any page's own header (`body > header`) as the same white bordered bar as the home and year pages (21:1), and the Lab's current-location item gets the standard marker instead of a tinted one.

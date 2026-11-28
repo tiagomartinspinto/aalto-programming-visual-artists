@@ -267,6 +267,9 @@ function checkHtml(filePath) {
         errors.push(`${rel} fallback link for ${expectedHref} is missing safe new-tab attributes`);
       }
     }
+    if (expectedSlideCount > 0 && /<(?:a\b[^>]*href="#slides"|button\b[^>]*data-search-type="slide"|div\b[^>]*class="slide-viewer")[^>]*\shidden\b|class="slides-reader[^"]*\bis-empty\b/i.test(html)) {
+      errors.push(`${rel} has slide decks but still hides its slide controls in source HTML`);
+    }
     if (!html.includes("<h2>Slide Decks</h2>")) {
       errors.push(`${rel} must label the PDF section as "Slide Decks"`);
     }
