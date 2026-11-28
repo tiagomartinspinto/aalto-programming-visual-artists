@@ -26,6 +26,10 @@ instead of just drawing something once.
   display()                   - how one particle draws itself
   isDead()                    - how one particle knows it is finished
 
+In Processing, the constructor is Particle(float startX, float
+startY), the values are declared at the top of the class, and you
+write them without "this." (speedY, not this.speedY).
+
 ---
 
 STEP 3 - Find Where All the Particles Are Stored
@@ -33,15 +37,18 @@ STEP 3 - Find Where All the Particles Are Stored
 Find particles near the top: an array, exactly like dots in Array of
 Dots, except this one holds Particle objects instead of positions.
 Ask yourself: where does the code say how many particles currently
-exist? (Hint: particles.length.)
+exist? (Hint: particles.length, or particles.size() in Processing.)
 
 ---
 
 STEP 4 - Find Where a New Particle Is Added
 
 Find particles.push(new Particle(mouseX, mouseY)); in draw(). This
-runs once per frame, which is why particles keep appearing as long as
-you move the mouse.
+runs once per frame, which is why new particles keep appearing at the
+mouse position.
+
+In Processing, the line is
+particles.add(new Particle(mouseX, mouseY));
 
 ---
 
@@ -51,6 +58,10 @@ Find the for loop below it. It counts backward through the array so
 that removing one particle does not skip the next one - update(),
 display(), and the isDead() check all happen inside this one loop, for
 every particle currently in the array.
+
+In Processing, the loop first takes one particle out of the list
+(Particle p = particles.get(i);) and then calls p.update(),
+p.display(), and p.isDead().
 
 ---
 
@@ -86,17 +97,22 @@ Change display() - size, shape, or color.
 
 STEP 10 - Debugging Moment: Update vs. Display
 
-Delete (or comment out) the line particles[i].update(); inside the
-loop, leaving particles[i].display() and the isDead() check in place.
-Run it and move the mouse around the canvas.
+Delete (or comment out) the line particles[i].update(); (p.update(); in
+Processing) inside the loop, leaving display() and the isDead() check
+in place. Run it and move the mouse onto the canvas right away.
 
 The sketch will not crash and no error will appear - but every
 particle you create stays exactly where it was born, fully bright,
-forever: nothing moves and nothing fades away. Ask yourself:
+forever: nothing moves and nothing fades away. After a few seconds, no
+new particles appear either, however much you move the mouse. No
+particle ever dies, so the array reaches its limit of 400
+(MAX_PARTICLES, or maxParticles in Processing) and stops accepting new
+ones. Run it again to watch that happen. Ask yourself:
 
   What does update() actually change?
   What does display() actually change?
   If update() never runs, what about a particle CAN still change?
+  Why do new particles stop appearing?
 
 update() is what changes x, y, and life every frame; display() only
 draws whatever those values currently are. Skipping update() does not

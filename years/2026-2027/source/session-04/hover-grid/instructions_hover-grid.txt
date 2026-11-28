@@ -79,6 +79,8 @@ that both use the same loop variable, for example:
   const x = row * cellW;
   const y = row * cellH;
 
+In Processing, these lines start with float instead of const.
+
 Run it. The sketch will not crash and no error will appear - but the
 grid collapses into a single diagonal line of cells instead of a full
 grid. This is the same kind of bug as Session 03's wrong-variable
