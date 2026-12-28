@@ -56,7 +56,8 @@ Update the "Seven sessions" heading in `index.html` if the number changes.
    draft of the projects page and an empty `course-data.js`. The public site
    does not change.
 2. Add sessions and sketches as above. Adapt earlier material rather than
-   copying it whole.
+   copying it whole. The projects page still has last year's dates: change them
+   there and on the home page.
 3. When the year is ready, set `liveYear` in `tools/live-site.mjs` and update
    the year in `README.md`.
 4. Move the previous year out of `years/` into `archive/`. It then needs its
