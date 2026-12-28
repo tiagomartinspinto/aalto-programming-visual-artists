@@ -53,7 +53,7 @@ window.COURSE_DATA = {
       description: "A sketch changes its own position every frame, and `if` statements decide when direction and color change.",
       intro: "Last session, the mouse changed values for you. Now the sketch changes its own position every frame, and `if` decides what happens next.",
       slides: "slides/session-03.pdf",
-      before: "Open the slides and keep them beside the Lab. There is no taught class this time. Work alone or with others, and finish before Session 4 on Wed 10 March.",
+      before: "This session counts for attendance, but there is no classroom and no set time. Do it when it suits you, alone or with others, before Session 4 on Wed 10 March. Open the slides and keep them beside the Lab.",
       during: "Run it, change the speed or the edge reaction, then cause the wrong-variable mistake on purpose, notice the behavior is wrong with no error message, and fix it.",
       // A session with selfStudy shows these steps instead of "During class".
       selfStudy: [
