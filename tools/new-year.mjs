@@ -1,202 +1,52 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { livePath, liveYear, root } from "./live-site.mjs";
 
+// Creates years/YYYY-YYYY/ with everything a year needs except its sessions
+// and sketches. Nothing on the public site changes until the new year is
+// named in tools/live-site.mjs.
 const year = process.argv[2];
 if (!/^\d{4}-\d{4}$/.test(year || "")) {
   console.error("Usage: npm run new:year -- YYYY-YYYY");
   process.exit(1);
 }
 
-const root = process.cwd();
 const target = path.join(root, "years", year);
 if (existsSync(target)) {
   console.error(`years/${year} already exists.`);
   process.exit(1);
 }
 
-for (const directory of ["sessions", "slides", "source", "web", "preview-assets"]) {
+for (const directory of ["sessions", "source", "web", "projects", "assets/teaching"]) {
   mkdirSync(path.join(target, directory), { recursive: true });
 }
+
+// The Lab and p5.js are the same every year. The project briefs are a draft to edit.
+copyFileSync(path.join(livePath, "web", "lab.html"), path.join(target, "web", "lab.html"));
+cpSync(path.join(livePath, "web", "vendor"), path.join(target, "web", "vendor"), { recursive: true });
+const projects = readFileSync(path.join(livePath, "projects", "index.html"), "utf8");
+writeFileSync(path.join(target, "projects", "index.html"), projects.replaceAll(liveYear, year));
 
 writeFileSync(path.join(target, "README.md"), `# ${year}
 
 Programming for Visual Artists course material for ${year}.
 
-Run \`npm run build:index\` after adding sessions, slides, or sketches.
+See "Starting a New Academic Year" in [MAINTAINING.md](../../MAINTAINING.md).
 `);
 
-writeFileSync(path.join(target, "course-data.js"), `// Source of truth for the ${year} year page.
-// assets/year.js renders session cards, sketch cards, slide controls, and search
-// from this data. Update this file before editing repeated markup by hand, then
-// run npm run build:index and npm run check.
+writeFileSync(path.join(target, "course-data.js"), `// Source of truth for the ${year} sessions and sketches.
+// tools/build-pages.mjs writes the session pages, the sketch pages and the
+// session list on the home page from this file, and the Lab reads it in the
+// browser. After a change, run npm run build and npm run check.
+// Copy the shape of a session and a sketch from the previous year.
 window.COURSE_DATA = {
   year: "${year}",
-  currentSession: null,
+  lab: {
+    defaultSketch: "",
+  },
   sessions: [],
   sketches: [],
-  slides: [],
-  searchExtras: [],
 };
 `);
 
-writeFileSync(path.join(target, "year.css"), `:root {
-  --year-route: "/pva/${year}";
-  --accent: #54d6c7;
-  --accent-2: #ff5b4f;
-  --accent-3: #f3c969;
-  --accent-rgb: 84, 214, 199;
-  --accent-2-rgb: 255, 91, 79;
-  --accent-ink: #06100f;
-}
-`);
-
-writeFileSync(path.join(target, "index.html"), `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-    <title>${year} - Programming for Visual Artists</title>
-    <meta name="description" content="Programming for Visual Artists ${year} course materials at Aalto University.">
-    <meta name="theme-color" content="#090b0f">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
-    <link rel="stylesheet" href="../../assets/year-common.css">
-    <link rel="stylesheet" href="year.css">
-    <link rel="stylesheet" href="../../assets/ascii-skin.css">
-  </head>
-  <body>
-    <a class="skip-link" href="#web-sketches">Skip to course materials</a>
-    <header class="topbar">
-      <div class="brand">Programming for Visual Artists</div>
-      <nav aria-label="${year} directory">
-        <a href="../../index.html">all-years</a>
-        <a href="./" aria-current="page">${year}</a>
-        <a href="#web-sketches">sketches</a>
-        <a href="#lab">lab</a>
-        <a href="#sessions">sessions</a>
-        <a href="#slides" hidden>slides</a>
-        <a href="#assignments">projects</a>
-        <a href="#comparison">notes</a>
-      </nav>
-    </header>
-    <main>
-      <section class="course-header" aria-labelledby="course-title">
-        <p class="eyebrow">Aalto University, ${year}</p>
-        <h1 id="course-title">${year} Course Materials</h1>
-        <p class="lede">Course material for ${year}, published as the course develops.</p>
-        <div class="byline">
-          <span>Teacher: <strong>Tiago Martins Pinto</strong></span>
-          <span><a href="mailto:tiago.martinspinto@aalto.fi">tiago.martinspinto@aalto.fi</a></span>
-        </div>
-      </section>
-      <section id="current-session" class="course-tools" aria-labelledby="current-session-title">
-        <article class="current-session-card">
-          <span class="course-tool-label">Current Session</span>
-          <h2 id="current-session-title">No current session yet</h2>
-          <p>The current session is shown here once the course is under way.</p>
-        </article>
-        <article class="course-search" aria-labelledby="course-search-title">
-          <span class="course-tool-label">Search</span>
-          <h2 id="course-search-title">Search Materials</h2>
-          <div class="search-controls">
-            <input id="course-search-input" type="search" aria-label="Search course materials">
-            <div class="search-filters">
-              <button class="search-filter" type="button" data-search-type="all" aria-pressed="true">All</button>
-              <button class="search-filter" type="button" data-search-type="session" aria-pressed="false">Sessions</button>
-              <button class="search-filter" type="button" data-search-type="sketch" aria-pressed="false">Sketches</button>
-              <button class="search-filter" type="button" data-search-type="slide" aria-pressed="false" hidden>Slides</button>
-            </div>
-          </div>
-          <p class="search-count" id="course-search-count" aria-live="polite"></p>
-          <ul class="search-results" id="course-search-results"></ul>
-          <p class="search-empty" id="course-search-empty" hidden>No materials match that search.</p>
-        </article>
-      </section>
-      <section id="web-sketches">
-        <div class="section-heading">
-          <h2>Web Sketches</h2>
-          <p>p5.js sketches that run in this page. Open one in the Lab to change its code.</p>
-        </div>
-        <div class="notice">
-          <strong>Start in the browser</strong>
-          <p>Try the embedded sketches first, then open the Processing code to compare.</p>
-        </div>
-        <div class="web-grid"></div>
-      </section>
-      <section id="lab">
-        <div class="section-heading">
-          <h2>Sketch Lab</h2>
-          <p>Edit a web sketch's JavaScript in the browser and run it again.</p>
-        </div>
-        <div class="feature-grid">
-          <article class="feature-card">
-            <h3>Run Code in Place</h3>
-            <p>Choose a sketch, edit the JavaScript, and run it in the same page.</p>
-          </article>
-          <article class="feature-card">
-            <h3>Change One Thing at a Time</h3>
-            <p>Use the Lab for small experiments with color, size, speed, loop counts, and function parameters.</p>
-          </article>
-          <article class="feature-card">
-            <h3>Privacy</h3>
-            <p>Code edits run locally in your browser and are not uploaded.</p>
-          </article>
-        </div>
-      </section>
-      <section id="sessions">
-        <div class="section-heading">
-          <h2>Sessions</h2>
-          <p>Each session page gathers that week's sketches and Processing files.</p>
-        </div>
-        <div class="sessions"></div>
-      </section>
-      <section id="slides">
-        <div class="section-heading">
-          <h2>Slide Decks</h2>
-          <p>Session slide decks open as PDFs.</p>
-        </div>
-        <div class="slides-reader is-empty" aria-label="Slide deck selector">
-          <div class="slide-controls">
-            <p class="slide-list-label">There are no slide decks for ${year} yet.</p>
-            <ul class="slide-fallback-list" aria-label="Slide deck PDF links"></ul>
-          </div>
-          <div class="slide-viewer" hidden>
-            <div class="slide-viewer-bar">
-              <strong id="slide-title">No slides yet</strong>
-              <div class="slide-actions">
-                <button class="reader-button" id="prev-slide-deck" type="button">Previous deck</button>
-                <button class="reader-button" id="next-slide-deck" type="button">Next deck</button>
-                <a id="slide-direct-link" class="slide-open-link" href="#" target="_blank" rel="noopener noreferrer">Open PDF</a>
-              </div>
-            </div>
-            <div class="pdf-panel" id="slide-panel" role="region" aria-labelledby="slide-title">
-              <span class="pdf-kicker">Slide Decks</span>
-              <p id="slide-panel-message">PDFs open in a regular tab because some browsers block embedded PDF readers.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section id="assignments">
-        <div class="section-heading">
-          <h2>Projects</h2>
-          <p>Project briefs for turning course sketches into your own work.</p>
-        </div>
-        <div class="feature-grid"></div>
-      </section>
-      <section id="comparison">
-        <div class="section-heading">
-          <h2></h2>
-          <p></p>
-        </div>
-        <div class="feature-grid"></div>
-      </section>
-      <footer class="footer"><span>Programming for Visual Artists, Aalto University. Course material by Tiago Martins Pinto.</span><span data-last-updated>Last updated: automatic</span></footer>
-    </main>
-    <script src="course-data.js"></script>
-    <script src="../../assets/year.js"></script>
-    <script src="../../assets/site-meta.js"></script>
-  </body>
-</html>
-`);
-
-console.log(`Created years/${year}. Add content to course-data.js, link the year from index.html, 404.html, and README.md, then run npm run build:index and npm run check.`);
+console.log(`Created years/${year}. ${liveYear} is still the public year. Next: add sessions and sketches to years/${year}/course-data.js, review its projects page, then follow "Starting a New Academic Year" in MAINTAINING.md.`);

@@ -3,90 +3,113 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
     <link rel="icon" href="../../../../favicon.svg" type="image/svg+xml">
-    <title>Session 04 - Programming for Visual Artists 2026-2027</title>
-    <link rel="stylesheet" href="../session.css">
+    <title>Session 4: Loops, Grids and Waves - Programming for Visual Artists</title>
+    <meta name="description" content="Repeat a shape with one loop, build a grid that reacts with two, and make a wave with sin().">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="stylesheet" href="../../../../assets/site.css">
   </head>
   <body>
-    <a class="skip-link" href="#session-content">Skip to session materials</a>
-    <header>
-      <strong>Programming for Visual Artists</strong>
-      <nav class="directory-nav" aria-label="Session directory">
-        <a href="../../../../index.html">all-years</a>
-        <a href="../../index.html">2026-2027</a>
-        <a href="../../index.html#sessions">sessions</a>
-        <span aria-current="page">session-04</span>
+    <a class="skip-link" href="#session-content">Skip to the session</a>
+    <header class="site-header">
+      <a class="site-name" href="../../../../">Programming for Visual Artists</a>
+      <nav aria-label="Course">
+        <a href="../../../../#sessions">Sessions</a>
+        <a href="../../projects/">Projects</a>
+        <a href="../../web/lab.html?sketch=loop-row">Lab</a>
       </nav>
     </header>
+    <nav class="session-strip" aria-label="Sessions">
+      <span>Session</span>
+      <ol>
+        <li><a href="../session-01/" title="Drawing, Coordinates and First Functions">1</a></li>
+        <li><a href="../session-02/" title="Variables, Mouse Input and Mapping">2</a></li>
+        <li><a href="../session-03/" title="Conditionals, Movement and State">3</a></li>
+        <li><a href="../session-04/" aria-current="page" title="Loops, Grids and Waves">4</a></li>
+        <li><a href="../session-05/" title="Functions, Parameters and Generative Systems">5</a></li>
+        <li><a href="../session-06/" title="Noise and Recursion">6</a></li>
+        <li><a href="../session-07/" title="Arrays, Objects and Particles">7</a></li>
+      </ol>
+    </nav>
+
     <main id="session-content">
-      <section class="hero">
-        <p>Aalto University</p>
+      <div class="page-head wide">
         <h1>Loops, Grids and Waves</h1>
-        <p>Last session, one ball changed frame after frame. Now one block of code creates many shapes without writing the same drawing command again and again.</p>
-      </section>
-      <section aria-label="Nested loop row and column diagram">
-        <h2>Rows, Columns and Nested Loops</h2>
-        <figure class="teaching-card">
-          <img src="../../assets/teaching/nested-loop-grid.svg" alt="A grid of 4 columns and 3 rows. Row 1 is outlined with a thick solid border and column 2 is outlined with a thick dashed border. The single cell where row 1 and column 2 meet is filled solid black. Column becomes x; row becomes y.">
-          <figcaption>In Hover Grid, the outer loop chooses a row; the inner loop walks across its columns.</figcaption>
-        </figure>
-      </section>
-      <section class="rhythm-grid" aria-label="Class rhythm">
-        <article class="rhythm-card">
-          <span>Before class</span>
-          <h2>Open and count</h2>
-          <p>Open Loop Row and count the circles. Nothing else to prepare.</p>
-        </article>
-        <article class="rhythm-card">
-          <span>During class</span>
-          <h2>Change one thing</h2>
-          <p>Run each sketch, change a loop count or spacing, then mix up a row/column calculation on purpose, notice the grid distorts with no error message, and fix it.</p>
-        </article>
-        <article class="rhythm-card">
-          <span>After class</span>
-          <h2>Keep your composition</h2>
-          <p>Save a repeated or wave-based composition that feels like your own. Write down what one loop in your sketch controls.</p>
-        </article>
-      </section>
-      <section class="grid">
-        <article>
-          <h2>Start in the Browser</h2>
-          <p>Open Loop Row first for one loop making one row, then Hover Grid for two loops making a grid that reacts, then Simple Waves for sin() turning repetition into rhythm.</p>
-          <div class="links">
-            <a class="primary" href="../../web/lab.html?sketch=loop-row">Edit loop row in the Lab</a>
-            <a class="primary" href="../../web/lab.html?sketch=hover-grid">Edit hover grid in the Lab</a>
-            <a class="primary" href="../../web/lab.html?sketch=simple-waves">Edit simple waves in the Lab</a>
-            <a href="../../web/loop-row/">View loop row</a>
-            <a href="../../web/hover-grid/">View hover grid</a>
-            <a href="../../web/simple-waves/">View simple waves</a>
+        <p class="lede">Last session, one ball changed frame after frame. Now one block of code creates many shapes without writing the same drawing command again and again.</p>
+      </div>
+
+      <div class="section split">
+        <section class="plan" aria-label="Class plan">
+          <div>
+            <h2>Before class</h2>
+            <p>Open Loop Row and count the circles. Nothing else to prepare.</p>
           </div>
-        </article>
-        <article>
-          <h2>Follow the Worksheets</h2>
-          <p>Work through each worksheet one step at a time. They are plain text pages: open one in a new tab to keep it beside the Lab.</p>
-          <div class="links">
-            <a href="../../source/session-04/loop-row/instructions_loop-row.txt">Read loop row worksheet</a>
-            <a href="../../source/session-04/hover-grid/instructions_hover-grid.txt">Read hover grid worksheet</a>
-            <a href="../../source/session-04/simple-waves/instructions_simple-waves.txt">Read simple waves worksheet</a>
+          <div>
+            <h2>During class</h2>
+            <p>Run each sketch, change a loop count or spacing, then mix up a row/column calculation on purpose, notice the grid distorts with no error message, and fix it. Finish with the last step of the Hover Grid worksheet: check an AI answer.</p>
           </div>
-        </article>
-        <article>
-          <h2>Compare with Processing</h2>
-          <p>Use these source files when you are working in Processing or comparing p5.js with the original syntax.</p>
-          <div class="links">
-            <a href="../../source/session-04/loop-row/loop-row.pde">Loop row</a>
-            <a href="../../source/session-04/hover-grid/hover-grid.pde">Hover grid</a>
-            <a href="../../source/session-04/simple-waves/simple-waves.pde">Simple waves</a>
+          <div>
+            <h2>After class</h2>
+            <p>Save a composition of your own made with repetition or waves. Write down what one loop in your sketch controls.</p>
           </div>
-        </article>
-      </section>
-      <section id="slides">
-        <h2>Read the Slides</h2>
-        <div class="slides-panel" role="region" aria-label="Session 04 PDF slides">
-          <p>Slides for this session have not been added yet.</p>
+          <button class="text-button" id="pause-sketches" type="button" hidden>Pause sketches</button>
+        </section>
+        <div class="stack">
+          <ul class="sketch-list">
+            <li class="sketch-item" style="--ratio: 4">
+              <iframe class="sketch-frame" src="../../web/loop-row/" title="Loop Row, running" sandbox="allow-scripts" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+              <h2>Loop Row</h2>
+              <p>One line of drawing code, repeated eight times by a <code>for</code> loop. You can change the loop count, or the spacing between shapes.</p>
+              <p class="actions">
+                <a class="button" href="../../web/lab.html?sketch=loop-row">Edit in the Lab</a>
+                <a href="../../web/loop-row/worksheet.html">Worksheet</a>
+                <a href="../../web/loop-row/">View alone</a>
+                <a href="../../source/session-04/loop-row/loop-row.pde">Processing code</a>
+              </p>
+            </li>
+            <li class="sketch-item" style="--ratio: 1">
+              <iframe class="sketch-frame" src="../../web/hover-grid/?demo=move" title="Hover Grid, running" sandbox="allow-scripts" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+              <h2>Hover Grid</h2>
+              <p>A nested loop builds a grid, and a condition lets each cell react to the mouse on its own. You can change the grid size, or the hover condition and its colors.</p>
+              <p class="actions">
+                <a class="button" href="../../web/lab.html?sketch=hover-grid">Edit in the Lab</a>
+                <a href="../../web/hover-grid/worksheet.html">Worksheet</a>
+                <a href="../../web/hover-grid/">View alone</a>
+                <a href="../../source/session-04/hover-grid/hover-grid.pde">Processing code</a>
+              </p>
+            </li>
+            <li class="sketch-item" style="--ratio: 2">
+              <iframe class="sketch-frame" src="../../web/simple-waves/" title="Simple Waves, running" sandbox="allow-scripts" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+              <h2>Simple Waves</h2>
+              <p><code>sin()</code> turns a row of circles into a smooth, repeating wave. You can change the amplitude, spacing, or speed of the wave.</p>
+              <p class="actions">
+                <a class="button" href="../../web/lab.html?sketch=simple-waves">Edit in the Lab</a>
+                <a href="../../web/simple-waves/worksheet.html">Worksheet</a>
+                <a href="../../web/simple-waves/">View alone</a>
+                <a href="../../source/session-04/simple-waves/simple-waves.pde">Processing code</a>
+              </p>
+            </li>
+          </ul>
         </div>
-      </section>
+      </div>
+
+      <div class="section">
+        <section class="idea">
+          <div>
+            <h2>Rows, Columns and Nested Loops</h2>
+            <p>In Hover Grid, the outer loop chooses a row; the inner loop walks across its columns.</p>
+          </div>
+          <img src="../../assets/teaching/nested-loop-grid.svg" alt="A grid of 4 columns and 3 rows. Row 1 is outlined with a thick solid border and column 2 is outlined with a thick dashed border. The single cell where row 1 and column 2 meet is filled solid black. Column becomes x; row becomes y.">
+        </section>
+      </div>
+
+      <p class="next-session">Next: <a href="../session-05/">Session 5, Functions, Parameters and Generative Systems</a></p>
     </main>
+    <footer class="site-footer">
+      <p>Taught by <a href="https://tiagomartinspinto.com">Tiago Martins Pinto</a>, <a href="mailto:tiago.martinspinto@aalto.fi">tiago.martinspinto@aalto.fi</a></p>
+      <p class="quiet">Authored and maintained by Tiago Martins Pinto. Used in teaching at Aalto University; not an official Aalto University publication.</p>
+    </footer>
+    <script src="../../../../assets/previews.js"></script>
   </body>
 </html>

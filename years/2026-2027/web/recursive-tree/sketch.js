@@ -18,7 +18,7 @@ function draw() {
   strokeWeight(2);
   stroke(146, 209, 255);
 
-  // The same sin() idea as Simple Waves in Session 04, applied to an
+  // The same sin() idea as Simple Waves in Session 4, applied to an
   // angle instead of a height, so the tree sways instead of standing
   // still.
   const angle = radians(25 + sin(frameCount * 0.02) * 10);
@@ -54,7 +54,7 @@ function branch(length, angle) {
   }
 }
 
-// The same click-to-regenerate idea as Shapes Function in Session 05,
+// The same click-to-regenerate idea as Shapes Function in Session 5,
 // just changing where the tree starts instead of what it draws.
 function mousePressed() {
   baseLength = random(70, 150);

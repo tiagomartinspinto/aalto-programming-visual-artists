@@ -1,5 +1,5 @@
 Programming for Visual Artists
-Session 07 - Particles Follow
+Session 7 - Particles Follow
 
 You have been given a system where the mouse leaves a trail of small
 particles that move, fade, and disappear. Your task is to find where
@@ -16,132 +16,158 @@ Run the sketch (or open it in the browser) and move the mouse around.
 
 STEP 2 - Find the Particle Recipe
 
-Find class Particle near the bottom. Read it as "the recipe for one
-particle" - the same idea as a function in Session 05, except this
-recipe also carries its own values (x, y, speedX, speedY, life)
-instead of just drawing something once.
+Find `class Particle` near the bottom. Read it as "the recipe for one
+particle". A function in Session 5 was a recipe for drawing. This one
+also stores its own values (`x`, `y`, `speedX`, `speedY`, `life`).
 
   constructor(startX, startY) - the starting values for a new particle
-  update()                    - how one particle changes every frame
-  display()                   - how one particle draws itself
-  isDead()                    - how one particle knows it is finished
+  update() - how one particle changes every frame
+  display() - how one particle draws itself
+  isDead() - how one particle knows it is finished
 
-In Processing, the constructor is Particle(float startX, float
-startY), the values are declared at the top of the class, and you
-write them without "this." (speedY, not this.speedY).
+In Processing, the constructor is `Particle(float startX, float
+startY)`, the values are declared at the top of the class, and you
+write them without `this.` (`speedY`, not `this.speedY`).
 
 ---
 
 STEP 3 - Find Where All the Particles Are Stored
 
-Find particles near the top: an array, exactly like dots in Array of
-Dots, except this one holds Particle objects instead of positions.
+Find `particles` near the top: an array, exactly like `dots` in Array of
+Dots, except this one holds `Particle` objects instead of positions.
 Ask yourself: where does the code say how many particles currently
-exist? (Hint: particles.length, or particles.size() in Processing.)
+exist? (Hint: `particles.length`, or `particles.size()` in Processing.)
 
 ---
 
 STEP 4 - Find Where a New Particle Is Added
 
-Find particles.push(new Particle(mouseX, mouseY)); in draw(). This
+Find `particles.push(new Particle(mouseX, mouseY));` in `draw()`. This
 runs once per frame, which is why new particles keep appearing at the
 mouse position.
 
 In Processing, the line is
-particles.add(new Particle(mouseX, mouseY));
+`particles.add(new Particle(mouseX, mouseY));`
 
 ---
 
 STEP 5 - Find the Loop That Visits Every Particle
 
-Find the for loop below it. It counts backward through the array so
-that removing one particle does not skip the next one - update(),
-display(), and the isDead() check all happen inside this one loop, for
-every particle currently in the array.
+Find the `for` loop below it. It counts backward through the array so
+that removing one particle does not skip the next one. `update()`,
+`display()`, and the `isDead()` check all happen inside this one loop,
+for every particle currently in the array.
 
 In Processing, the loop first takes one particle out of the list
-(Particle p = particles.get(i);) and then calls p.update(),
-p.display(), and p.isDead().
+(`Particle p = particles.get(i);`) and then calls `p.update()`,
+`p.display()`, and `p.isDead()`.
 
 ---
 
 STEP 6 - Change a Starting Value
 
-Change speedX or speedY's random range in the constructor, or the
-starting life value, and run it again.
+Change `speedX` or `speedY`'s random range in the constructor, or the
+starting `life` value, and run it again.
 
 ---
 
 STEP 7 - Change How Particles Move
 
-Change update() - for example, add a constant downward pull
-(this.speedY += 0.02;) so particles drift down like falling dust.
+Change `update()`. For example, add a constant downward pull
+(`this.speedY += 0.02;`) so particles drift down like falling dust.
 
 ---
 
 STEP 8 - Change the Lifetime
 
-Change life -= 3 to a smaller or larger number. A smaller number makes
-particles fade slower and live longer; a larger number makes them
-disappear almost immediately. Watch fill(255, this.life) - life is
-being reused directly as transparency, so a lower life is a fainter
-particle.
+Change `life -= 3` to a smaller or larger number. A smaller number
+makes particles fade slower and live longer; a larger number makes them
+disappear almost immediately. Look at `fill(255, this.life)`: `life` is
+also used as the transparency, so a lower `life` is a fainter particle.
 
 ---
 
 STEP 9 - Change How Particles Look
 
-Change display() - size, shape, or color.
+Change `display()`: size, shape, or color.
 
 ---
 
 STEP 10 - Debugging Moment: Update vs. Display
 
-Delete (or comment out) the line particles[i].update(); (p.update(); in
-Processing) inside the loop, leaving display() and the isDead() check
+Delete (or comment out) the line `particles[i].update();` (`p.update();` in
+Processing) inside the loop, leaving `display()` and the `isDead()` check
 in place. Run it and move the mouse onto the canvas right away.
 
-The sketch will not crash and no error will appear - but every
-particle you create stays exactly where it was born, fully bright,
-forever: nothing moves and nothing fades away. After a few seconds, no
-new particles appear either, however much you move the mouse. No
-particle ever dies, so the array reaches its limit of 400
-(MAX_PARTICLES, or maxParticles in Processing) and stops accepting new
-ones. Run it again to watch that happen. Ask yourself:
+The sketch will not crash and no error will appear, but every particle
+stays exactly where it was created, fully bright. Nothing moves or
+fades. After a few seconds, no new particles appear either, however
+much you move the mouse. No particle ever dies, so the array reaches
+its limit of 400 (`MAX_PARTICLES`, or `maxParticles` in Processing) and
+stops accepting new ones. Run it again to watch that happen. Ask
+yourself:
 
-  What does update() actually change?
-  What does display() actually change?
-  If update() never runs, what about a particle CAN still change?
+  What does `update()` actually change?
+  What does `display()` actually change?
+  If `update()` never runs, what about a particle CAN still change?
   Why do new particles stop appearing?
 
-update() is what changes x, y, and life every frame; display() only
-draws whatever those values currently are. Skipping update() does not
-stop a particle from being drawn - it stops it from ever becoming
-anything different. Put the line back and confirm particles move and
-fade again.
+`update()` is what changes `x`, `y`, and `life` every frame;
+`display()` only draws whatever those values currently are. Without
+`update()`, a particle is still drawn, but it never changes. Put the
+line back and confirm particles move and fade again.
 
 ---
 
 STEP 11 - Make Your Own Particle Behavior
 
-Combine changes to speed, lifetime, size, color, and movement into a
-particle system that feels like your own effect - falling snow, rising
-embers, scattering dust - rather than the original trail.
+Combine changes to speed, lifetime, size, color, and movement into an
+effect of your own, such as falling snow, rising embers or scattering
+dust.
 
 ---
 
-OPTIONAL STRETCH - Steer Particles with noise()
+STEP 12 - Write a Precise Request
 
-In Session 06, Noise Grid used noise() to control size smoothly across
-a grid. Try the same idea here: in update(), use noise() (with x, y,
-or frameCount as inputs) to calculate speedX and speedY instead of
-random(-2, 2), so particles drift smoothly instead of jittering
+An AI tool fills in whatever you leave out. Compare these two requests:
+
+  Make the particles nicer.
+
+This one says exactly what to do:
+
+  This is a p5.js 1.9.4 sketch.
+  In class Particle, make each particle shrink as it gets older.
+  It starts 12 pixels wide and reaches 0 when its life reaches 0.
+  Keep the color, the speed and the number of particles.
+  Show me only the lines that change.
+
+Write a request like the second one for an idea of your own. Say what
+changes, where in the code, from what to what, and what must stay the
+same. Ask for one change only.
+
+Give it to an AI tool together with the sketch. Without one, swap
+requests with a classmate and follow each other's words exactly, without
+guessing. Predict the result, then run it. Ask yourself:
+
+  Is the result what you had in mind?
+  Which part did your request leave open?
+  Which lines would you change yourself?
+
+If you used AI, finish with an AI note like the one your projects need:
+which tool, what you asked, what you kept, and what you changed or threw
+away.
+
+---
+
+OPTIONAL STRETCH - Steer Particles with `noise()`
+
+In Session 6, Noise Grid used `noise()` to control size smoothly across
+a grid. Try the same idea here: in `update()`, use `noise()` (with `x`, `y`,
+or `frameCount` as inputs) to calculate `speedX` and `speedY` instead of
+`random(-2, 2)`, so particles drift smoothly instead of jittering
 randomly.
 
 ---
 
-Nothing in this sketch predicts how many particles will exist -
-class Particle only knows how to describe and manage one, and the
-array only knows how to hold as many of those as currently exist.
-Everything you see is what happens when a simple loop is allowed to
-create, update, and remove them one at a time, every single frame.
+`class Particle` describes one particle. The array holds the ones that
+exist now, and `draw()` adds, updates and removes them every frame.

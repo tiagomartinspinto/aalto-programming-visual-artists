@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
+    <link rel="icon" href="../../../../favicon.svg" type="image/svg+xml">
+    <title>Recursive Tree worksheet - Programming for Visual Artists</title>
+    <meta name="description" content="Step by step: A function that calls itself grows a whole branching tree from one small rule.">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="stylesheet" href="../../../../assets/site.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#worksheet">Skip to the worksheet</a>
+    <header class="site-header">
+      <a class="site-name" href="../../../../">Programming for Visual Artists</a>
+      <nav aria-label="Course">
+        <a href="../../../../#sessions">Sessions</a>
+        <a href="../../projects/">Projects</a>
+        <a href="../../web/lab.html?sketch=recursive-tree">Lab</a>
+      </nav>
+    </header>
+    <main>
+      <div class="page-head wide">
+        <p><a href="../../sessions/session-06/">Session 6</a></p>
+        <h1>Recursive Tree worksheet</h1>
+      </div>
+      <div class="section split worksheet">
+        <div id="worksheet">
+          <div class="stack">
+            <p>You have been given a tree made of one function that calls itself. Your task is to find that function, find the rule that eventually stops it, and see how one small change reshapes the whole structure.</p>
+          </div>
+        <section class="worksheet-step" id="step-1">
+          <span class="step-number" aria-hidden="true">1</span>
+          <div>
+            <h2><span class="visually-hidden">Step 1: </span>Run It</h2>
+            <p>Run the sketch (or open it in the browser). Watch the whole branching structure, and notice it sways slightly over time. Click to grow a tree with a different starting length.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-2">
+          <span class="step-number" aria-hidden="true">2</span>
+          <div>
+            <h2><span class="visually-hidden">Step 2: </span>Find <code>branch()</code></h2>
+            <p>Find the <code>branch(length, angle)</code> function. It draws one line, moves to the end of that line, and then, inside an <code>if</code> statement, calls <code>branch()</code> again, twice.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-3">
+          <span class="step-number" aria-hidden="true">3</span>
+          <div>
+            <h2><span class="visually-hidden">Step 3: </span>Find Where It Calls Itself</h2>
+            <p>A function that calls itself is recursive. Find the two lines inside <code>branch()</code> that call <code>branch()</code> again, each time with a smaller length (<code>length * 0.67</code>) and a mirrored angle (<code>angle</code> and <code>-angle</code>). Every branch is really just two smaller copies of the same rule.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-4">
+          <span class="step-number" aria-hidden="true">4</span>
+          <div>
+            <h2><span class="visually-hidden">Step 4: </span>Find the Stopping Condition</h2>
+            <p>Find <code>if (length &gt; 8)</code>. This is the base case: the condition that eventually becomes <code>false</code> and stops <code>branch()</code> from calling itself again. Without it, <code>branch()</code> would try to keep calling itself on shorter and shorter branches forever. Trace it in your head:</p>
+            <pre>big branch -&gt; two smaller branches -&gt; four smaller branches -&gt; ...
+-&gt; branches shorter than 8 -&gt; stop</pre>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-5">
+          <span class="step-number" aria-hidden="true">5</span>
+          <div>
+            <h2><span class="visually-hidden">Step 5: </span>Change the Branch-Length Multiplier</h2>
+            <p>Change <code>0.67</code> (in both recursive calls) to a value between <code>0.5</code> and <code>0.74</code> and run it. A number closer to 1 keeps branches longer for more levels, so the tree gets denser; a smaller number makes it thin out faster.</p>
+            <p>Now try <code>0.8</code>. A large part of the left side goes missing. The sketch has a safety limit, <code>MAX_BRANCH_CALLS</code> (<code>maxBranchCalls</code> in Processing): after 4000 calls to <code>branch()</code> in one frame, nothing more is drawn. One side is drawn first, so the other side is what gets cut. This is the limit doing its job, not a mistake in your code.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-6">
+          <span class="step-number" aria-hidden="true">6</span>
+          <div>
+            <h2><span class="visually-hidden">Step 6: </span>Change the Angle</h2>
+            <p>Change the <code>25</code> or the <code>10</code> inside <code>radians(25 + sin(frameCount * 0.02) * 10)</code> to change how wide the tree opens or how much it sways.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-7">
+          <span class="step-number" aria-hidden="true">7</span>
+          <div>
+            <h2><span class="visually-hidden">Step 7: </span>Change the Stopping Threshold</h2>
+            <p>Change <code>8</code> in the base case to a larger number (the tree stops sooner, fewer levels) or a smaller one (more levels, finer branches). A very small number, such as <code>2</code>, also reaches the safety limit from Step 5.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-8">
+          <span class="step-number" aria-hidden="true">8</span>
+          <div>
+            <h2><span class="visually-hidden">Step 8: </span>Debugging Moment: Branches That Do Not Split</h2>
+            <p>Change the second recursive call's <code>rotate(-angle)</code> to <code>rotate(angle)</code>, so both calls rotate the same way:</p>
+            <pre>push();
+rotate(angle);
+branch(length * 0.67, angle);
+pop();
+
+push();
+rotate(angle);   // was rotate(-angle);
+branch(length * 0.67, angle);
+pop();</pre>
+            <p class="quiet">In Processing, these are <code>pushMatrix()</code> and <code>popMatrix()</code> instead of <code>push()</code> and <code>pop()</code>.</p>
+            <p>Run it. The sketch will not crash and no error will appear, but the tree will curl into a single arm and stop forking. Ask yourself:</p>
+            <ul><li>What did I expect two recursive calls to produce?</li><li>What actually happened?</li><li>What is different between the two calls that should have made them mirror each other?</li></ul>
+            <p>Change the second call back to <code>rotate(-angle)</code> and confirm the tree forks again.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-9">
+          <span class="step-number" aria-hidden="true">9</span>
+          <div>
+            <h2><span class="visually-hidden">Step 9: </span>Grow Your Own Form</h2>
+            <p>Combine changes to the multiplier, the angle, the stopping threshold, and the color until it no longer looks like the original tree.</p>
+          </div>
+        </section>
+        <section class="worksheet-step"><div>
+            <p><code>branch()</code> draws one line and, if that line is long enough, calls itself twice. The whole tree comes from that rule.</p>
+        </div></section>
+        </div>
+        <aside class="stack worksheet-sketch" aria-label="The sketch" style="--ratio: 1">
+          <iframe class="sketch-frame" src="../../web/recursive-tree/" title="Recursive Tree, running" sandbox="allow-scripts" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+          <p class="actions">
+            <a class="button" href="../../web/lab.html?sketch=recursive-tree">Edit in the Lab</a>
+            <a href="./">View alone</a>
+            <a href="../../source/session-06/recursive-tree/recursive-tree.pde">Processing code</a>
+          </p>
+          <button class="text-button" id="pause-sketches" type="button" hidden>Pause sketches</button>
+        </aside>
+      </div>
+      <p class="next-session">Back to <a href="../../sessions/session-06/">Session 6, Noise and Recursion</a></p>
+    </main>
+    <footer class="site-footer">
+      <p>Taught by <a href="https://tiagomartinspinto.com">Tiago Martins Pinto</a>, <a href="mailto:tiago.martinspinto@aalto.fi">tiago.martinspinto@aalto.fi</a></p>
+      <p class="quiet">Authored and maintained by Tiago Martins Pinto. Used in teaching at Aalto University; not an official Aalto University publication.</p>
+    </footer>
+    <script src="../../../../assets/previews.js"></script>
+  </body>
+</html>

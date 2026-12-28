@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
+    <link rel="icon" href="../../../../favicon.svg" type="image/svg+xml">
+    <title>Color House worksheet - Programming for Visual Artists</title>
+    <meta name="description" content="Step by step: Click to see two variables change, then watch the drawing follow.">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="stylesheet" href="../../../../assets/site.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#worksheet">Skip to the worksheet</a>
+    <header class="site-header">
+      <a class="site-name" href="../../../../">Programming for Visual Artists</a>
+      <nav aria-label="Course">
+        <a href="../../../../#sessions">Sessions</a>
+        <a href="../../projects/">Projects</a>
+        <a href="../../web/lab.html?sketch=color-house">Lab</a>
+      </nav>
+    </header>
+    <main>
+      <div class="page-head wide">
+        <p><a href="../../sessions/session-02/">Session 2</a></p>
+        <h1>Color House worksheet</h1>
+      </div>
+      <div class="section split worksheet">
+        <div id="worksheet">
+          <div class="stack">
+            <p>You have been given a working sketch where a click changes two colors. Your task is to find the two variables that store those colors and see how clicking changes them.</p>
+          </div>
+        <section class="worksheet-step" id="step-1">
+          <span class="step-number" aria-hidden="true">1</span>
+          <div>
+            <h2><span class="visually-hidden">Step 1: </span>Run It</h2>
+            <p>Run the sketch (or open it in the browser). Click inside the canvas a few times and watch the house and the sky change color.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-2">
+          <span class="step-number" aria-hidden="true">2</span>
+          <div>
+            <h2><span class="visually-hidden">Step 2: </span>Find the Variables</h2>
+            <p>Find <code>houseColor</code> and <code>skyColor</code> near the top of the file. A variable is a named place where you keep a value so you can read or change it later. Right now they hold a pink house and a pale blue sky.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-3">
+          <span class="step-number" aria-hidden="true">3</span>
+          <div>
+            <h2><span class="visually-hidden">Step 3: </span>Read <code>mousePressed()</code></h2>
+            <p><code>mousePressed()</code> runs once, the moment you click. It does not draw anything itself. It only gives <code>houseColor</code> and <code>skyColor</code> new values. <code>draw()</code> reads those values on the very next frame, so the shapes update without <code>draw()</code> ever needing to know a click happened.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-4">
+          <span class="step-number" aria-hidden="true">4</span>
+          <div>
+            <h2><span class="visually-hidden">Step 4: </span>Change a Range</h2>
+            <p>Change one of the <code>random()</code> ranges, for example <code>random(150, 255)</code> to <code>random(0, 100)</code>, and click again. Notice what part of the color that range controls.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-5">
+          <span class="step-number" aria-hidden="true">5</span>
+          <div>
+            <h2><span class="visually-hidden">Step 5: </span>Make One Visual Choice</h2>
+            <p>Pick one value in the sketch and set it deliberately instead of randomly. For example, always make the sky a color you choose. Click to confirm the house still changes while your sky stays fixed.</p>
+          </div>
+        </section>
+        <section class="worksheet-step"><div>
+            <p>A click changes the two values that <code>rect()</code> and <code>triangle()</code> read. The drawing code stays the same.</p>
+        </div></section>
+        </div>
+        <aside class="stack worksheet-sketch" aria-label="The sketch" style="--ratio: 1">
+          <iframe class="sketch-frame" src="../../web/color-house/?demo=click" title="Color House, running" sandbox="allow-scripts" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+          <p class="actions">
+            <a class="button" href="../../web/lab.html?sketch=color-house">Edit in the Lab</a>
+            <a href="./">View alone</a>
+            <a href="../../source/session-02/color-house/color-house.pde">Processing code</a>
+          </p>
+          <button class="text-button" id="pause-sketches" type="button" hidden>Pause sketches</button>
+        </aside>
+      </div>
+      <p class="next-session">Next: <a href="../mouse-shapes/worksheet.html">Mouse Shapes worksheet</a></p>
+    </main>
+    <footer class="site-footer">
+      <p>Taught by <a href="https://tiagomartinspinto.com">Tiago Martins Pinto</a>, <a href="mailto:tiago.martinspinto@aalto.fi">tiago.martinspinto@aalto.fi</a></p>
+      <p class="quiet">Authored and maintained by Tiago Martins Pinto. Used in teaching at Aalto University; not an official Aalto University publication.</p>
+    </footer>
+    <script src="../../../../assets/previews.js"></script>
+  </body>
+</html>

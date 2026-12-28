@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
+    <link rel="icon" href="../../../../favicon.svg" type="image/svg+xml">
+    <title>Hover Grid worksheet - Programming for Visual Artists</title>
+    <meta name="description" content="Step by step: A nested loop builds a grid, and a condition lets each cell react to the mouse on its own.">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="stylesheet" href="../../../../assets/site.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#worksheet">Skip to the worksheet</a>
+    <header class="site-header">
+      <a class="site-name" href="../../../../">Programming for Visual Artists</a>
+      <nav aria-label="Course">
+        <a href="../../../../#sessions">Sessions</a>
+        <a href="../../projects/">Projects</a>
+        <a href="../../web/lab.html?sketch=hover-grid">Lab</a>
+      </nav>
+    </header>
+    <main>
+      <div class="page-head wide">
+        <p><a href="../../sessions/session-04/">Session 4</a></p>
+        <h1>Hover Grid worksheet</h1>
+      </div>
+      <div class="section split worksheet">
+        <div id="worksheet">
+          <div class="stack">
+            <p>You have been given a grid built from two loops, one inside the other. Your task is to see how each loop controls a different direction, then find the condition that makes each cell react on its own.</p>
+          </div>
+        <section class="worksheet-step" id="step-1">
+          <span class="step-number" aria-hidden="true">1</span>
+          <div>
+            <h2><span class="visually-hidden">Step 1: </span>Run It</h2>
+            <p>Run the sketch (or open it in the browser). Move the mouse over the grid. Count the rows and the columns.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-2">
+          <span class="step-number" aria-hidden="true">2</span>
+          <div>
+            <h2><span class="visually-hidden">Step 2: </span>Find the Repeated Drawing Command</h2>
+            <p>Every cell is drawn by one <code>rect()</code> call inside the innermost loop. This is Loop Row again, repeated in two directions.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-3">
+          <span class="step-number" aria-hidden="true">3</span>
+          <div>
+            <h2><span class="visually-hidden">Step 3: </span>Compare the Two Loops</h2>
+            <p>Find the outer loop (<code>row</code>) and the inner loop (<code>col</code>). For every single value of <code>row</code>, the inner loop runs all the way through every value of <code>col</code> before <code>row</code> moves on. That is why the grid fills column by column within each row, not one cell at a time at random.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-4">
+          <span class="step-number" aria-hidden="true">4</span>
+          <div>
+            <h2><span class="visually-hidden">Step 4: </span>Change the Grid Size</h2>
+            <p>Change <code>cols</code> and <code>rows</code> independently, for example <code>cols = 4</code> and <code>rows = 12</code>, and run it. Notice that each loop only controls its own direction.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-5">
+          <span class="step-number" aria-hidden="true">5</span>
+          <div>
+            <h2><span class="visually-hidden">Step 5: </span>Change the Spacing</h2>
+            <p><code>cellW</code> and <code>cellH</code> are calculated once in <code>setup()</code> by dividing the canvas size by <code>cols</code>/<code>rows</code>. Change the canvas size in <code>createCanvas()</code> and watch the cells resize automatically.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-6">
+          <span class="step-number" aria-hidden="true">6</span>
+          <div>
+            <h2><span class="visually-hidden">Step 6: </span>Find the Hover Condition</h2>
+            <p>Find <code>isHovering</code>. It is the same kind of boolean question as in Hover Color, just repeated once per cell: is the mouse inside this particular cell's rectangle?</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-7">
+          <span class="step-number" aria-hidden="true">7</span>
+          <div>
+            <h2><span class="visually-hidden">Step 7: </span>Change the Reaction</h2>
+            <p>Change one or both of the two colors, or change the condition itself. For example, make a cell react when the mouse is only close to it.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-8">
+          <span class="step-number" aria-hidden="true">8</span>
+          <div>
+            <h2><span class="visually-hidden">Step 8: </span>Make Your Own Composition</h2>
+            <p>Change the shape (try <code>ellipse()</code> instead of <code>rect()</code>), the color rule, or the grid size until it no longer looks like the original grid.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-9">
+          <span class="step-number" aria-hidden="true">9</span>
+          <div>
+            <h2><span class="visually-hidden">Step 9: </span>Debugging Moment: Rows Become a Diagonal Line</h2>
+            <p>Inside the loops, change one of the two lines that compute <code>x</code> and <code>y</code> so that both use the same loop variable, for example:</p>
+            <pre>const x = row * cellW;
+const y = row * cellH;</pre>
+            <p class="quiet">In Processing, these lines start with <code>float</code> instead of <code>const</code>.</p>
+            <p>Run it. The sketch will not crash and no error will appear, but the grid collapses into a single diagonal line of cells. It is the same kind of bug as the wrong variable in Session 3. Ask yourself:</p>
+            <ul><li>Which variable is supposed to control columns?</li><li>Which variable is supposed to control rows?</li><li>Which one did the <code>x</code> calculation actually use?</li></ul>
+            <p>Change it back and confirm the full grid returns.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-10">
+          <span class="step-number" aria-hidden="true">10</span>
+          <div>
+            <h2><span class="visually-hidden">Step 10: </span>Check an AI Answer</h2>
+            <p>You can do this step with or without an AI tool. Download your own version first. Then reset the sketch to the course version, so you know exactly what changes.</p>
+            <p>With an AI tool, paste in the whole sketch and ask:</p>
+            <pre>This is a p5.js 1.9.4 sketch.
+Change only the color of the cells:
+the closer a cell is to the mouse, the redder it is.
+Show me only the lines that change.</pre>
+            <p>Without one, use this answer to the same question. It was written for this worksheet and has two mistakes. It replaces the <code>fill()</code> line:</p>
+            <pre>const d = dist(mouseX, mouseY, x, y);
+const amount = map(d, 0, 400, 0, 255);
+fill(amount, 100, 100);</pre>
+            <p class="quiet">In Processing, the first two lines start with <code>float</code> instead of <code>const</code>.</p>
+            <p>Read the new lines before you run them. Write down which cells you expect to be red. Then run the sketch and compare. Ask yourself:</p>
+            <ul><li>Which cells are the reddest, the near ones or the far ones?</li><li>Once that is fixed, is the cell under the mouse the reddest one?</li><li>Did anything change that you did not ask for?</li><li>Can you say what each new line does?</li></ul>
+            <p>Fix what is wrong yourself. For the answer above, look at the last two numbers in <code>map()</code>, then measure from the middle of the cell.</p>
+          </div>
+        </section>
+        <section class="worksheet-step"><div>
+            <p><code>row</code> and <code>col</code> are two counting variables. The lines that compute <code>x</code> and <code>y</code> decide which one moves across and which one moves down.</p>
+        </div></section>
+        </div>
+        <aside class="stack worksheet-sketch" aria-label="The sketch" style="--ratio: 1">
+          <iframe class="sketch-frame" src="../../web/hover-grid/?demo=move" title="Hover Grid, running" sandbox="allow-scripts" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+          <p class="actions">
+            <a class="button" href="../../web/lab.html?sketch=hover-grid">Edit in the Lab</a>
+            <a href="./">View alone</a>
+            <a href="../../source/session-04/hover-grid/hover-grid.pde">Processing code</a>
+          </p>
+          <button class="text-button" id="pause-sketches" type="button" hidden>Pause sketches</button>
+        </aside>
+      </div>
+      <p class="next-session">Next: <a href="../simple-waves/worksheet.html">Simple Waves worksheet</a></p>
+    </main>
+    <footer class="site-footer">
+      <p>Taught by <a href="https://tiagomartinspinto.com">Tiago Martins Pinto</a>, <a href="mailto:tiago.martinspinto@aalto.fi">tiago.martinspinto@aalto.fi</a></p>
+      <p class="quiet">Authored and maintained by Tiago Martins Pinto. Used in teaching at Aalto University; not an official Aalto University publication.</p>
+    </footer>
+    <script src="../../../../assets/previews.js"></script>
+  </body>
+</html>

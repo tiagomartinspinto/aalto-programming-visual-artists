@@ -25,9 +25,6 @@ jobs:
       - name: Run repository checks
         run: npm run check
 
-      - name: Confirm generated index is current
-        run: git diff --exit-code COURSE_INDEX.md
-
   browser-smoke:
     # Playwright 1.60.0 cannot install Chromium on Ubuntu 26.04.
     runs-on: ubuntu-24.04

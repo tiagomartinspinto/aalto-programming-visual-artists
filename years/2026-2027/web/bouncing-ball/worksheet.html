@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
+    <link rel="icon" href="../../../../favicon.svg" type="image/svg+xml">
+    <title>Bouncing Ball Color worksheet - Programming for Visual Artists</title>
+    <meta name="description" content="Step by step: A ball moves on its own every frame and changes direction and color when an edge condition becomes true.">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="stylesheet" href="../../../../assets/site.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#worksheet">Skip to the worksheet</a>
+    <header class="site-header">
+      <a class="site-name" href="../../../../">Programming for Visual Artists</a>
+      <nav aria-label="Course">
+        <a href="../../../../#sessions">Sessions</a>
+        <a href="../../projects/">Projects</a>
+        <a href="../../web/lab.html?sketch=bouncing-ball">Lab</a>
+      </nav>
+    </header>
+    <main>
+      <div class="page-head wide">
+        <p><a href="../../sessions/session-03/">Session 3</a></p>
+        <h1>Bouncing Ball Color worksheet</h1>
+      </div>
+      <div class="section split worksheet">
+        <div id="worksheet">
+          <div class="stack">
+            <p>You have been given a ball that moves on its own and changes color when it hits an edge. Your task is to find the values that make that happen, then change them.</p>
+          </div>
+        <section class="worksheet-step" id="step-1">
+          <span class="step-number" aria-hidden="true">1</span>
+          <div>
+            <h2><span class="visually-hidden">Step 1: </span>Run It</h2>
+            <p>Run the sketch (or open it in the browser). Describe what you see in one sentence: what moves, and what changes when it hits an edge?</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-2">
+          <span class="step-number" aria-hidden="true">2</span>
+          <div>
+            <h2><span class="visually-hidden">Step 2: </span>Find the Position</h2>
+            <p>Find <code>x</code> and <code>y</code> near the top of the file. These are the same idea as <code>x</code> and <code>y</code> in <code>drawFace()</code> back in Session 1, and <code>circleX</code>/<code>circleY</code> in Session 2. This time the sketch sets them itself, every frame.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-3">
+          <span class="step-number" aria-hidden="true">3</span>
+          <div>
+            <h2><span class="visually-hidden">Step 3: </span>Find the Speed</h2>
+            <p>Find <code>speedX</code> and <code>speedY</code>. Every frame, <code>draw()</code> adds them to <code>x</code> and <code>y</code>:</p>
+            <pre>x += speedX;
+y += speedY;</pre>
+            <p>This is why the ball moves at a steady rate instead of jumping to a new position.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-4">
+          <span class="step-number" aria-hidden="true">4</span>
+          <div>
+            <h2><span class="visually-hidden">Step 4: </span>Change the Speed</h2>
+            <p>Change <code>speedX</code> or <code>speedY</code> to a bigger, smaller, or negative number and run it again. Notice what a negative number does to the starting direction.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-5">
+          <span class="step-number" aria-hidden="true">5</span>
+          <div>
+            <h2><span class="visually-hidden">Step 5: </span>Find the Edge Condition</h2>
+            <p>Find the two <code>if</code> statements. Each one asks a boolean question: has <code>x</code> (or <code>y</code>) gone past an edge? Read the condition out loud in plain words before reading the code inside it.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-6">
+          <span class="step-number" aria-hidden="true">6</span>
+          <div>
+            <h2><span class="visually-hidden">Step 6: </span>Change What Happens at the Edge</h2>
+            <p><code>speedX *= -1</code> reverses direction by flipping the sign of the speed. Try changing one edge's reaction (for example, reverse both speeds at once when only <code>x</code> hits an edge) and see what that does to the path.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-7">
+          <span class="step-number" aria-hidden="true">7</span>
+          <div>
+            <h2><span class="visually-hidden">Step 7: </span>Watch the State Change</h2>
+            <p><code>ballColor</code> is reassigned inside both <code>if</code> statements. The color is a piece of state: a value that lasts from frame to frame and changes only when a condition says so. Change what <code>ballColor</code> becomes on collision.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-8">
+          <span class="step-number" aria-hidden="true">8</span>
+          <div>
+            <h2><span class="visually-hidden">Step 8: </span>Make One Rule Your Own</h2>
+            <p>Change the radius, the starting position, both speeds, or the edge reaction together, until it no longer looks like the original ball.</p>
+          </div>
+        </section>
+        <section class="worksheet-step" id="step-9">
+          <span class="step-number" aria-hidden="true">9</span>
+          <div>
+            <h2><span class="visually-hidden">Step 9: </span>Debugging Moment: Wrong Variable, Right Syntax</h2>
+            <p>Go to the y-edge <code>if</code> statement and change</p>
+            <pre>speedY *= -1;</pre>
+            <p>to</p>
+            <pre>speedX *= -1;</pre>
+            <p>(reversing the wrong variable). Run it.</p>
+            <p>The sketch will not crash and no error will appear, but the ball will behave wrongly. It will keep drifting past the top or bottom edge and off the canvas for good, while its horizontal direction flickers back and forth. Many mistakes look like this: the code runs and no message appears. Ask yourself:</p>
+            <ul><li>What did I expect to happen?</li><li>What actually happened?</li><li>Which condition is responsible for that behavior?</li></ul>
+            <p>Find the mismatched variable and change it back.</p>
+          </div>
+        </section>
+        <section class="worksheet-step"><div>
+            <p>The position changes every frame. The speed and the color change only when one of the two conditions is true.</p>
+        </div></section>
+        </div>
+        <aside class="stack worksheet-sketch" aria-label="The sketch" style="--ratio: 1">
+          <iframe class="sketch-frame" src="../../web/bouncing-ball/" title="Bouncing Ball Color, running" sandbox="allow-scripts" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+          <p class="actions">
+            <a class="button" href="../../web/lab.html?sketch=bouncing-ball">Edit in the Lab</a>
+            <a href="./">View alone</a>
+            <a href="../../source/session-03/bouncing-ball/bouncing-ball.pde">Processing code</a>
+          </p>
+          <button class="text-button" id="pause-sketches" type="button" hidden>Pause sketches</button>
+        </aside>
+      </div>
+      <p class="next-session">Back to <a href="../../sessions/session-03/">Session 3, Conditionals, Movement and State</a></p>
+    </main>
+    <footer class="site-footer">
+      <p>Taught by <a href="https://tiagomartinspinto.com">Tiago Martins Pinto</a>, <a href="mailto:tiago.martinspinto@aalto.fi">tiago.martinspinto@aalto.fi</a></p>
+      <p class="quiet">Authored and maintained by Tiago Martins Pinto. Used in teaching at Aalto University; not an official Aalto University publication.</p>
+    </footer>
+    <script src="../../../../assets/previews.js"></script>
+  </body>
+</html>

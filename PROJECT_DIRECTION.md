@@ -8,16 +8,19 @@ fixing a typo.
 
 ## Project essence
 
-Programming for Visual Artists is a self-contained, static, year-by-year
-public archive and live teaching environment. It is not a product with
-customers or a generic educational platform - it is course material that
-gets taught from directly, in person, session by session, and that also
-stands as a durable public record once a year is finished.
+Programming for Visual Artists is a self-contained, static teaching site for
+one course. It is not a product with customers or a generic educational
+platform - it is course material that gets taught from directly, in person,
+session by session.
 
-It serves two ongoing needs at once: a browser-first surface students
-actually run and edit during class, and a historical archive the teacher
-returns to across academic years to adapt, compare, and learn from rather
-than discard.
+It serves two needs, in two places. The live site is a browser-first surface
+students run and edit during class, and it shows only the current year. The
+repository also keeps earlier years, which the teacher returns to in order to
+adapt, compare, and learn from rather than discard.
+
+Until December 2026 the live site published every year. That was changed
+deliberately: students met the same topics several times over, and had to
+choose a year before reaching any material.
 
 ## Primary audience
 
@@ -52,8 +55,7 @@ open a session
 
 Secondary student activities: comparing a p5.js sketch against its
 Processing counterpart, using a teaching diagram when a concept is hard to
-see from code alone, using the project briefs and assessment guidance, and
-browsing historical years for reference.
+see from code alone, and using the project briefs and assessment guidance.
 
 Teacher/maintainer workflows: starting a new academic year, adapting
 historical teaching material into a new version rather than copying it
@@ -62,9 +64,9 @@ historical years untouched as a record rather than a draft.
 
 ## Design position
 
-The site should feel precise, restrained, and quietly technical - closer to
-a lab notebook than a marketing page, and closer to a terminal than a
-dashboard. That restraint is a considered identity, not a placeholder for
+The site should feel like the inside of a sketch: a plain gray canvas with
+words on one side and a working drawing on the other. It is closer to a
+studio wall than a marketing page or a dashboard. That restraint is a considered identity, not a placeholder for
 unfinished design work.
 
 Visual polish should improve legibility, orientation, accessibility, and
@@ -137,7 +139,8 @@ choice, not a ban on refinement.
 - **Automated verification is part of "done."** Structural integrity,
   broken links, privacy, accessibility, and representative browser behavior
   should be checked automatically, not only reviewed by eye.
-- **Public repository hygiene.** The archive is public. It must never
+- **Public repository hygiene.** The repository is public, including the
+  years that are not on the live site. It must never
   expose grades, private student information, credentials, private
   institutional material, or unpublished third-party work.
 - **Maintainable across academic years.** The structure should make it
@@ -171,7 +174,8 @@ Things this project deliberately avoids, specific to what it is:
 Treat these as durable unless a future decision deliberately reconsiders
 them:
 
-- The year-by-year archive model, with each year self-contained.
+- One live year, with each earlier year kept self-contained in the
+  repository.
 - Historical years remaining unedited reference material.
 - The browser-first teaching model, with Processing kept as a comparison.
 - The session → sketch → worksheet → personalization rhythm.

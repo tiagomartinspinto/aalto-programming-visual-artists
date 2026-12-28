@@ -1,82 +1,91 @@
-# Maintaining This Course Repository
+# Maintaining This Course Site
 
-This repository is a static course archive. Keep each academic year self-contained, and prefer small, readable updates over broad redesigns during a live course.
+Read [PROJECT_DIRECTION.md](PROJECT_DIRECTION.md) before changing the
+curriculum or structure, and [DESIGN.md](DESIGN.md) before changing how pages
+look. [ARCHITECTURE.md](ARCHITECTURE.md) lists which files are generated.
 
-Before a change to curriculum design, site structure, or teaching material, read [PROJECT_DIRECTION.md](PROJECT_DIRECTION.md) for the project's stable identity and decision principles. Before changing shared interface styling, read [DESIGN.md](DESIGN.md) for the established visual and interaction language. This file covers day-to-day maintenance mechanics only.
+## Everyday changes
 
-## Regular Update Flow
+1. Edit the text in `years/YYYY-YYYY/course-data.js`, a sketch, a worksheet, or
+   the projects page.
+2. Run `npm run build`. It rewrites the generated pages and `_site/`.
+3. Run `npm run check`.
+4. Look at the changed pages. After a change to the Lab, previews or
+   stylesheet, also run `npm run smoke:browser` (see below).
+5. Commit the edited files together with the generated pages.
 
-1. Add or edit the course material.
-2. Run `npm run build:index`.
-3. Run `npm run check:site`.
-4. Open the changed pages locally and scan the main course path.
-5. When browser behavior changed, run `npm run smoke:browser` after installing Playwright, or manually test the same path on GitHub Pages.
-6. Commit the content and generated index together.
+## Writing text and worksheets
 
-## Adding a New Academic Year
+Put `backticks` around code words in `course-data.js` and in worksheets. The
+pages show them as code.
 
-1. Run `npm run new:year -- YYYY-YYYY`.
-2. Add sessions, sketches, slides, and search metadata to `years/YYYY-YYYY/course-data.js`.
-3. Add Lab files only after the year has browser sketches to edit; do not leave links to missing Lab pages.
-4. Leave `years/YYYY-YYYY/year.css` as generated unless the year needs its own style variables. The rendered look of every year comes from the shared shell, `assets/ascii-skin.css`, so interface changes belong there and follow [DESIGN.md](DESIGN.md); a new year does not need its own palette.
-5. Keep original Processing/source material in `source/session-XX/`.
-6. Keep slide decks in `slides/` using names like `session-01.pdf`. A new year page hides its slide controls until decks exist; when adding the first one, also remove `hidden` and `is-empty` from the slide elements in the year's `index.html` and add a link per deck to `.slide-fallback-list`.
-7. Add `sessions/session-XX/` pages for weekly entry points.
-8. Add browser sketches under `web/` only when they are useful companions to the Processing source.
-9. Link the new year from the root `index.html`, `README.md`, and both link lists in `404.html` (navigation and recovery links). Links in `404.html` start with the GitHub Pages project path `/aalto-programming-visual-artists/`.
-10. Run `npm run build:index` and `npm run check`.
+A worksheet is a plain text file, and `npm run build` makes the page from it:
 
-The generator creates a blank year landing page with the same section order as existing years, `course-data.js`, `year.css`, and the expected content folders. It does not invent sessions, project text, Lab files, or root-page links; add those deliberately when the year is ready to publish.
+- The first two lines (course and sketch) are for people reading the file; the
+  page has its own title.
+- `---` on a line of its own starts a new section.
+- A section can begin with `STEP 1 - Title`, `DEBUGGING MOMENT - Title` or
+  `OPTIONAL STRETCH - Title`.
+- Lines indented by two spaces are a code example, unless they are a numbered
+  list or end with a question mark.
+- A paragraph beginning "In Processing," is shown as a side note.
 
-## Adding a Session
+## Adding a session
 
-Each session should include:
+Add an entry to `sessions` in `course-data.js` with `id`, `title`,
+`description` (home page), `intro` (session page), `before`, `during` and
+`after`. Optional: `sketchNote`, `ideas` (teaching diagrams) and `slides`, a
+path such as `slides/session-01.pdf`, which adds a link to the session page.
+Update the "Seven sessions" heading in `index.html` if the number changes.
 
-- a PDF slide deck in `slides/`
-- source files or exercise folders in `source/session-XX/`
-- a focused page in `sessions/session-XX/`
-- optional web sketch companions under `web/`
-- links from the year landing page and README
+## Adding a sketch
 
-## File Naming
+1. Put the p5.js code in `web/SKETCH-ID/sketch.js`. Its `setup()` should call
+   `canvas.parent("sketch")`.
+2. Put the Processing file and the worksheet text in
+   `source/session-XX/SKETCH-ID/`.
+3. Add an entry to `sketches` in `course-data.js`. The `try` text continues the
+   sentence "You can ...". Set `demo` to `"move"` or `"click"` if the sketch
+   waits for the mouse, so its preview shows something.
 
-Use readable lowercase paths with hyphens or underscores, and avoid typo-prone abbreviations in new material. If a path must change, update every link in the same commit and run `npm run check:site`.
+## Starting a new academic year
 
-Keep the main year page split into:
+1. Run `npm run new:year -- YYYY-YYYY`. It creates the folder with the Lab, a
+   draft of the projects page and an empty `course-data.js`. The public site
+   does not change.
+2. Add sessions and sketches as above. Adapt earlier material rather than
+   copying it whole.
+3. When the year is ready, set `liveYear` in `tools/live-site.mjs` and update
+   the year in `README.md`.
+4. Move the previous year out of `years/` into `archive/`. It then needs its
+   own copy of `assets/`, `favicon.svg` and the home page to keep working, as in
+   `archive/2024-2026/`.
+5. Run `npm run build` and `npm run check`.
 
-- `index.html` for page structure
-- `year.css` for per-year style variables (the shared `assets/ascii-skin.css` shell sets the rendered look)
-- `course-data.js` for sessions, sketches, slides, tags, difficulty, duration, and related-material metadata
-- `../../assets/year.js` for reusable rendering and interactions
+Links to the previous year stop working on the live site, and edits students
+saved in its Lab are no longer reachable. Do this after its course has ended.
 
-Shared runtime code lives in root assets:
+## Checks
 
-- `assets/year.js` renders repeated year-page UI, including session cards, sketch cards, slide controls, search, and the Processing/p5.js comparison block.
-- `assets/lab.js` runs the shared Lab editor; year-specific Lab defaults stay in each year's `course-data.js`.
+- `npm run check` confirms that generated pages are up to date, links work,
+  public pages never link to unpublished files, course data is complete, and
+  pages have the required accessibility and privacy features. It warns about
+  large media.
+- `npm run smoke:browser` opens the built site in a real browser. Install it
+  first with `npm ci` and `npx playwright install chromium`. Set `PVA_SITE_URL`
+  to test the live site instead.
 
-The "Before class / During class / After class" rhythm cards intentionally remain inline on session pages. Those pages are standalone weekly handouts, and keeping the rhythm block present in the HTML preserves readable content before JavaScript runs.
+Both run on GitHub for every pull request.
 
-## Local Sync
+## Publishing
 
-If your local checkout is stale or dirty, do not force-reset it until you have saved any local work you care about.
+`.github/workflows/pages.yml` publishes `_site/` when `main` changes. This needs
+**Settings > Pages > Build and deployment > Source** to be **GitHub Actions**.
+If the source is "Deploy from a branch", GitHub publishes the whole repository
+instead, including `archive/`, the docs and the tools.
 
-1. Run `git status`.
-2. Commit, stash, or copy aside any local changes you want to keep.
-3. Run `git fetch origin main`.
-4. Use `git pull --ff-only` only when the checkout is clean and can fast-forward.
-5. If the local folder is too tangled, re-clone the repository into a fresh folder instead of copying old assets back into `main`.
+## What not to commit
 
-## Media Policy
-
-Keep media files when they are needed for public course pages or for self-contained source examples. Duplicate media can be acceptable when a single exercise folder should run without hunting for shared assets. See [MEDIA_INVENTORY.md](MEDIA_INVENTORY.md).
-
-## What Not To Commit
-
-Do not commit local scratch folders, operating-system metadata, generated temporary exports, private data, or unpublished third-party work. Keep large media only when it is needed for the public course site.
-
-## Quality Checks
-
-- `npm run build:index` regenerates `COURSE_INDEX.md`.
-- `npm run check:site` checks local links, course data links, anchors, iframe titles, iframe sandboxing, PDF iframe permissions, image alt text, labeled controls, skip links, ARIA control targets, count labels, update markers, CSP tags, required privacy/security notes, external-link safety, private-file patterns, and typo-prone paths.
-- `npm run check:assets` warns about unusually large PDFs, videos, images, SVGs, CSS, and JavaScript files.
-- The Pages workflow runs both commands before deployment on pushes to `main`; the quality workflow runs them for pull requests and manual checks.
+Grades, private data, unpublished third-party work, local scratch files or
+temporary exports. See [SECURITY.md](SECURITY.md). Keep media only when a public
+page or a self-contained exercise needs it.

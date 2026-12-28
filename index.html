@@ -6,56 +6,219 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <title>Programming for Visual Artists - Aalto University</title>
     <meta name="description" content="Programming for Visual Artists at Aalto University: drawing with code, building visual systems, and using software as studio material.">
-    <meta name="theme-color" content="#090b0f">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
+    <meta name="theme-color" content="#ffffff">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
     <link rel="canonical" href="https://tiagomartinspinto.github.io/aalto-programming-visual-artists/">
     <meta property="og:title" content="Programming for Visual Artists - Aalto University">
     <meta property="og:description" content="Drawing with code, building visual systems, and treating software as studio material.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://tiagomartinspinto.github.io/aalto-programming-visual-artists/">
-    <meta property="og:image" content="https://tiagomartinspinto.github.io/aalto-programming-visual-artists/site-preview.svg">
+    <meta property="og:image" content="https://tiagomartinspinto.github.io/aalto-programming-visual-artists/social-preview.png">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="stylesheet" href="assets/home.css">
-    <link rel="stylesheet" href="assets/ascii-skin.css">
+    <link rel="stylesheet" href="assets/site.css">
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Skip to course directory</a>
-    <header class="topbar">
-      <div class="brand">Programming for Visual Artists</div>
-      <nav aria-label="Course materials directory">
-        <a href="./" aria-current="page">all-years</a>
-        <a href="years/2026-2027/">2026-2027</a>
-        <a href="years/2025-2026/">2025-2026</a>
-        <a href="years/2024-2025/">2024-2025</a>
+    <a class="skip-link" href="#sessions">Skip to the sessions</a>
+    <header class="site-header">
+      <span class="site-name">Aalto University, 2026-2027</span>
+      <nav aria-label="Course">
+        <a href="#sessions">Sessions</a>
+        <a href="#projects">Projects</a>
+        <a href="years/2026-2027/web/lab.html">Lab</a>
       </nav>
     </header>
 
-    <main id="main-content">
-      <section class="hero" aria-labelledby="page-title">
-        <div class="hero-copy">
-          <p class="eyebrow">Aalto University</p>
-          <h1 id="page-title">Programming for Visual Artists</h1>
-          <p class="lede">Drawing with code, building visual systems, and treating software as studio material. Select a year to enter the archive.</p>
+    <main>
+      <section class="hero">
+        <h1>Programming for Visual Artists</h1>
+        <p class="lede">Drawing with code, building visual systems, and treating software as studio material.</p>
+        <div class="split">
+          <div class="stack">
+<pre class="live-code">background(220);
+noStroke();
+fill(<input name="red" type="text" inputmode="decimal" autocomplete="off" value="100" min="0" max="255" step="1" aria-label="Red" style="--digits: 3">, <input name="green" type="text" inputmode="decimal" autocomplete="off" value="160" min="0" max="255" step="1" aria-label="Green" style="--digits: 3">, <input name="blue" type="text" inputmode="decimal" autocomplete="off" value="255" min="0" max="255" step="1" aria-label="Blue" style="--digits: 3">);
+const scale = <input name="scale" type="text" inputmode="decimal" autocomplete="off" value="0.15" min="0" max="1" step="0.01" aria-label="Noise scale" style="--digits: 4">;
+
+for (let row = 0; row &lt; <input name="rows" type="text" inputmode="decimal" autocomplete="off" value="8" min="1" max="8" step="1" aria-label="Rows" style="--digits: 1">; row++) {
+  for (let col = 0; col &lt; <input name="cols" type="text" inputmode="decimal" autocomplete="off" value="12" min="1" max="12" step="1" aria-label="Columns" style="--digits: 2">; col++) {
+    const n = noise(col * scale, row * scale);
+    circle(30 + col * 50, 30 + row * 50,
+      n * <input name="size" type="text" inputmode="decimal" autocomplete="off" value="60" min="0" max="150" step="1" aria-label="Largest circle" style="--digits: 3">);
+  }
+}</pre>
+            <p>Change the boxed numbers: type, or drag sideways. Click the drawing for a new one.</p>
+          </div>
+          <canvas id="live-sketch" width="610" height="410" role="img" aria-label="A grid of circles whose sizes change smoothly, drawn by the code beside it"></canvas>
         </div>
-        <aside class="archive-panel" aria-label="Course directory map">
-          <h2>Course Directory</h2>
-          <p>Choose an academic year.</p>
-          <ul class="route-list home-directory">
-            <li><a href="years/2026-2027/" aria-label="Open 2026-2027 course materials, 7 sessions"><strong>/2026-2027</strong><span>7 sessions</span></a></li>
-            <li><a href="years/2025-2026/" aria-label="Open 2025-2026 course materials, 6 sessions"><strong>/2025-2026</strong><span>6 sessions</span></a></li>
-            <li><a href="years/2024-2025/" aria-label="Open 2024-2025 course materials, 8 sessions"><strong>/2024-2025</strong><span>8 sessions</span></a></li>
-          </ul>
-        </aside>
       </section>
 
-      <footer class="footer">
-        <span><strong>Teacher:</strong> Tiago Martins Pinto</span>
-        <span><a href="mailto:tiago.martinspinto@aalto.fi">tiago.martinspinto@aalto.fi</a></span>
-        <span><a href="https://tiagomartinspinto.com">tiagomartinspinto.com</a></span>
-        <span data-last-updated>Last updated: automatic</span>
-        <span class="footer-note">Authored and maintained by Tiago Martins Pinto. Used in teaching at Aalto University; not an official Aalto University publication.</span>
-      </footer>
+      <section class="section" id="sessions">
+        <div class="section-head">
+          <h2>Seven sessions</h2>
+          <button class="text-button" id="pause-sketches" type="button" hidden>Pause sketches</button>
+        </div>
+        <!-- sessions: written by tools/build-pages.mjs -->
+        <article class="session-row split" id="session-01">
+          <div class="session-text">
+            <span class="session-number" aria-hidden="true">1</span>
+            <h3><a href="years/2026-2027/sessions/session-01/"><span class="visually-hidden">Session 1: </span>Drawing, Coordinates and First Functions</a></h3>
+            <p>Draw with coordinates, shapes, and color, then turn the drawing into one function that makes three faces.</p>
+          </div>
+          <ul class="sketch-wall">
+            <li style="--ratio: 1">
+              <iframe class="sketch-frame" src="years/2026-2027/web/face-exercise/" title="Face Exercise, running" sandbox="allow-scripts" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+              <a href="years/2026-2027/web/lab.html?sketch=face-exercise">Face Exercise</a>
+            </li>
+          </ul>
+        </article>
+        <article class="session-row split" id="session-02">
+          <div class="session-text">
+            <span class="session-number" aria-hidden="true">2</span>
+            <h3><a href="years/2026-2027/sessions/session-02/"><span class="visually-hidden">Session 2: </span>Variables, Mouse Input and Mapping</a></h3>
+            <p>Use variables, the mouse position, and <code>map()</code> to change color and movement.</p>
+          </div>
+          <ul class="sketch-wall">
+            <li style="--ratio: 1">
+              <iframe class="sketch-frame" src="years/2026-2027/web/color-house/?demo=click" title="Color House, running" sandbox="allow-scripts" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+              <a href="years/2026-2027/web/lab.html?sketch=color-house">Color House</a>
+            </li>
+            <li style="--ratio: 1.3333">
+              <iframe class="sketch-frame" src="years/2026-2027/web/mouse-shapes/?demo=move" title="Mouse Shapes, running" sandbox="allow-scripts" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+              <a href="years/2026-2027/web/lab.html?sketch=mouse-shapes">Mouse Shapes</a>
+            </li>
+          </ul>
+        </article>
+        <article class="session-row split" id="session-03">
+          <div class="session-text">
+            <span class="session-number" aria-hidden="true">3</span>
+            <h3><a href="years/2026-2027/sessions/session-03/"><span class="visually-hidden">Session 3: </span>Conditionals, Movement and State</a></h3>
+            <p>A sketch changes its own position every frame, and <code>if</code> statements decide when direction and color change.</p>
+          </div>
+          <ul class="sketch-wall">
+            <li style="--ratio: 1">
+              <iframe class="sketch-frame" src="years/2026-2027/web/hover-color/?demo=move" title="Hover Color, running" sandbox="allow-scripts" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+              <a href="years/2026-2027/web/lab.html?sketch=hover-color">Hover Color</a>
+            </li>
+            <li style="--ratio: 1">
+              <iframe class="sketch-frame" src="years/2026-2027/web/bouncing-ball/" title="Bouncing Ball Color, running" sandbox="allow-scripts" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+              <a href="years/2026-2027/web/lab.html?sketch=bouncing-ball">Bouncing Ball Color</a>
+            </li>
+          </ul>
+        </article>
+        <article class="session-row split" id="session-04">
+          <div class="session-text">
+            <span class="session-number" aria-hidden="true">4</span>
+            <h3><a href="years/2026-2027/sessions/session-04/"><span class="visually-hidden">Session 4: </span>Loops, Grids and Waves</a></h3>
+            <p>Repeat a shape with one loop, build a grid that reacts with two, and make a wave with <code>sin()</code>.</p>
+          </div>
+          <ul class="sketch-wall">
+            <li style="--ratio: 4">
+              <iframe class="sketch-frame" src="years/2026-2027/web/loop-row/" title="Loop Row, running" sandbox="allow-scripts" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+              <a href="years/2026-2027/web/lab.html?sketch=loop-row">Loop Row</a>
+            </li>
+            <li style="--ratio: 1">
+              <iframe class="sketch-frame" src="years/2026-2027/web/hover-grid/?demo=move" title="Hover Grid, running" sandbox="allow-scripts" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+              <a href="years/2026-2027/web/lab.html?sketch=hover-grid">Hover Grid</a>
+            </li>
+            <li style="--ratio: 2">
+              <iframe class="sketch-frame" src="years/2026-2027/web/simple-waves/" title="Simple Waves, running" sandbox="allow-scripts" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+              <a href="years/2026-2027/web/lab.html?sketch=simple-waves">Simple Waves</a>
+            </li>
+          </ul>
+        </article>
+        <article class="session-row split" id="session-05">
+          <div class="session-text">
+            <span class="session-number" aria-hidden="true">5</span>
+            <h3><a href="years/2026-2027/sessions/session-05/"><span class="visually-hidden">Session 5: </span>Functions, Parameters and Generative Systems</a></h3>
+            <p>Call one function many times with different parameters and random values to build a generative system.</p>
+          </div>
+          <ul class="sketch-wall">
+            <li style="--ratio: 1">
+              <iframe class="sketch-frame" src="years/2026-2027/web/shapes-function/?demo=click" title="Shapes Function, running" sandbox="allow-scripts" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+              <a href="years/2026-2027/web/lab.html?sketch=shapes-function">Shapes Function</a>
+            </li>
+          </ul>
+        </article>
+        <article class="session-row split" id="session-06">
+          <div class="session-text">
+            <span class="session-number" aria-hidden="true">6</span>
+            <h3><a href="years/2026-2027/sessions/session-06/"><span class="visually-hidden">Session 6: </span>Noise and Recursion</a></h3>
+            <p>Use <code>noise()</code> for smooth variation, and a function that calls itself to grow a branching tree.</p>
+          </div>
+          <ul class="sketch-wall">
+            <li style="--ratio: 1">
+              <iframe class="sketch-frame" src="years/2026-2027/web/noise-grid/?demo=click" title="Noise Grid, running" sandbox="allow-scripts" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+              <a href="years/2026-2027/web/lab.html?sketch=noise-grid">Noise Grid</a>
+            </li>
+            <li style="--ratio: 1">
+              <iframe class="sketch-frame" src="years/2026-2027/web/recursive-tree/" title="Recursive Tree, running" sandbox="allow-scripts" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+              <a href="years/2026-2027/web/lab.html?sketch=recursive-tree">Recursive Tree</a>
+            </li>
+          </ul>
+        </article>
+        <article class="session-row split" id="session-07">
+          <div class="session-text">
+            <span class="session-number" aria-hidden="true">7</span>
+            <h3><a href="years/2026-2027/sessions/session-07/"><span class="visually-hidden">Session 7: </span>Arrays, Objects and Particles</a></h3>
+            <p>Store many moving particles in one array, each with its own position, speed, and lifetime.</p>
+          </div>
+          <ul class="sketch-wall">
+            <li style="--ratio: 1">
+              <iframe class="sketch-frame" src="years/2026-2027/web/array-of-dots/?demo=click" title="Array of Dots, running" sandbox="allow-scripts" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+              <a href="years/2026-2027/web/lab.html?sketch=array-of-dots">Array of Dots</a>
+            </li>
+            <li style="--ratio: 1.5">
+              <iframe class="sketch-frame" src="years/2026-2027/web/particles-follow/?demo=move" title="Particles Follow, running" sandbox="allow-scripts" loading="lazy" scrolling="no" tabindex="-1"></iframe>
+              <a href="years/2026-2027/web/lab.html?sketch=particles-follow">Particles Follow</a>
+            </li>
+          </ul>
+        </article>
+        <!-- /sessions -->
+      </section>
+
+      <section class="section" id="projects">
+        <h2>Projects</h2>
+        <ul class="brief-list">
+          <li>
+            <h3><a href="years/2026-2027/projects/#brief-1">Interactive Visual Composition</a></h3>
+            <p>Brief 1. Make something that responds to the viewer.</p>
+            <p class="quiet">After Session 2, extendable to after Session 3</p>
+          </li>
+          <li>
+            <h3><a href="years/2026-2027/projects/#brief-2">Generative Visual System</a></h3>
+            <p>Brief 2. Design a rule that produces a family of related results.</p>
+            <p class="quiet">After Session 5, extendable to after Session 6</p>
+          </li>
+          <li>
+            <h3><a href="years/2026-2027/projects/#final-project">Final Project</a></h3>
+            <p>One focused personal work. Complexity is not the goal.</p>
+            <p class="quiet">After Session 7</p>
+          </li>
+        </ul>
+        <p class="after-list"><a href="years/2026-2027/projects/#assessment">How projects are assessed</a></p>
+      </section>
+
+      <section class="section split" id="processing">
+        <div class="stack">
+          <h2>p5.js and Processing</h2>
+          <p>The course runs in the browser with p5.js. Every sketch also has a Processing version, and most of the code is the same. These are the differences you will meet first.</p>
+        </div>
+        <table class="compare">
+          <thead><tr><th scope="col">p5.js</th><th scope="col">Processing</th></tr></thead>
+          <tbody>
+            <tr><td><code>createCanvas(600, 400)</code></td><td><code>size(600, 400)</code></td></tr>
+            <tr><td><code>function draw()</code></td><td><code>void draw()</code></td></tr>
+            <tr><td><code>let x = 10</code></td><td><code>float x = 10</code></td></tr>
+            <tr><td><code>push()</code>, <code>pop()</code></td><td><code>pushMatrix()</code>, <code>popMatrix()</code></td></tr>
+          </tbody>
+        </table>
+      </section>
     </main>
-    <script src="assets/site-meta.js"></script>
+    <footer class="site-footer">
+      <p>Taught by <a href="https://tiagomartinspinto.com">Tiago Martins Pinto</a>, <a href="mailto:tiago.martinspinto@aalto.fi">tiago.martinspinto@aalto.fi</a></p>
+      <p class="quiet">Authored and maintained by Tiago Martins Pinto. Used in teaching at Aalto University; not an official Aalto University publication.</p>
+    </footer>
+    <script src="assets/home.js"></script>
+    <script src="assets/previews.js"></script>
   </body>
 </html>

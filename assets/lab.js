@@ -9,12 +9,13 @@
   const meta = document.querySelector("#sketch-meta");
   const openPage = document.querySelector("#open-page");
   const openSource = document.querySelector("#open-source");
+  const openWorksheet = document.querySelector("#open-worksheet");
   const fileWarning = document.querySelector("#file-warning");
   const params = new URLSearchParams(window.location.search);
   const isFileMode = window.location.protocol === "file:";
   const runButton = document.querySelector("#run-button");
   const resetButton = document.querySelector("#reset-button");
-  let downloadButton = null;
+  const downloadButton = document.querySelector("#download-button");
   let currentSketch = null;
   let originalCode = "";
   let activeP5 = null;
@@ -42,10 +43,11 @@
   const courseSketches = (data.sketches || []).map((sketch) => ({
     id: sketch.id,
     title: sketch.title,
-    session: sketch.session,
+    session: `Session ${Number(sketch.session.replace("session-", ""))}`,
     path: sketch.path || `${sketch.id}/sketch.js`,
     page: sketch.page ? sketch.page.replace(/^web\//, "") : sketch.page,
     source: sketch.source ? `../${sketch.source}` : sketch.source,
+    worksheet: `${sketch.id}/worksheet.html`,
     notes: sketch.notes || sketch.try || sketch.description || "Try a small change, then run the sketch again.",
   }));
 
@@ -168,12 +170,21 @@
   function wrapCallback(p, runState, name, fn) {
     return (...args) => {
       if (runState.failed) return;
-      try {
-        return fn.apply(p, args);
-      } catch (error) {
+      const fail = (error) => {
+        // A late error from a sketch that is no longer running does not count.
+        if (runState.failed || p !== activeP5) return;
         runState.failed = true;
         writeStatus(`Error in ${name}(): ${error.message}`, true);
         if (typeof p.noLoop === "function") p.noLoop();
+      };
+      try {
+        const result = fn.apply(p, args);
+        // async functions report their errors later.
+        if (typeof result?.catch === "function") result.catch(fail);
+        return result;
+      } catch (error) {
+        activeP5 ??= p; // setup() can fail before p5 hands back the new sketch
+        fail(error);
       }
     };
   }
@@ -185,6 +196,17 @@
     }
   }
 
+  // Code copied from a web page or an AI tool is often not a plain p5.js
+  // sketch. These cases can be recognised for certain, and the browser's own
+  // message for them ("Unexpected token") does not help a beginner.
+  function findPasteProblem(codeText) {
+    const plain = codeText.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "");
+    if (/^\s*```/m.test(plain)) return "The code contains ``` marks, which are not part of the sketch. Delete those lines and run it again.";
+    if (/^\s*<(!doctype|html|head|body|script)\b/im.test(plain)) return "This is a web page (HTML). The Lab needs only the JavaScript part, the code with function setup() and function draw().";
+    if (/^\s*void\s+\w+\s*\(/m.test(plain)) return "This is Processing code (void setup). The Lab runs p5.js, which starts with function setup().";
+    return "";
+  }
+
   function render(codeText) {
     removeSketch();
 
@@ -192,17 +214,24 @@
     const mount = preview.querySelector("#sketch");
     writeStatus("Running your sketch with the local p5.js runtime...");
 
+    const pasteProblem = findPasteProblem(codeText);
+    if (pasteProblem) {
+      writeStatus(pasteProblem, true);
+      return;
+    }
+
     const runState = { failed: false };
 
     try {
       activeP5 = new p5((p) => {
-        const install = new Function("p", "wrapCallback", "runState", [
-          "with (p) {",
+        // The long names cannot clash with a student's own variables, such as p.
+        const install = new Function("pvaLabSketch", "pvaLabWrap", [
+          "with (pvaLabSketch) {",
           codeText,
-          ...callbackNames.map((name) => `if (typeof ${name} === 'function') p.${name} = wrapCallback(p, runState, '${name}', ${name});`),
+          ...callbackNames.map((name) => `if (typeof ${name} === 'function') pvaLabSketch.${name} = pvaLabWrap('${name}', ${name});`),
           "}",
         ].join("\n"));
-        install(p, wrapCallback, runState);
+        install(p, (name, fn) => wrapCallback(p, runState, name, fn));
       }, mount);
       if (!runState.failed) {
         if (unsavedDrafts.size) {
@@ -263,9 +292,16 @@
     currentSketch = courseSketches.find((sketch) => sketch.id === id) || courseSketches[0];
     select.value = currentSketch.id;
     title.textContent = currentSketch.title;
-    meta.textContent = `${currentSketch.session}. ${capitalize(currentSketch.notes)}`;
+    // Course text marks code words with `backticks`.
+    meta.replaceChildren(...`${currentSketch.session}. ${capitalize(currentSketch.notes)}`.split("`").map((text, index) => {
+      if (index % 2 === 0) return text;
+      const word = document.createElement("code");
+      word.textContent = text;
+      return word;
+    }));
     openPage.href = currentSketch.page || "#";
     openSource.href = currentSketch.source || "#";
+    if (openWorksheet) openWorksheet.href = currentSketch.worksheet || "#";
     writeStatus("Loading the sketch code...");
     history.replaceState(null, "", `?sketch=${currentSketch.id}`);
     try {
@@ -310,16 +346,7 @@
       select.append(option);
     }
 
-    if (resetButton) {
-      downloadButton = document.createElement("button");
-      downloadButton.id = "download-button";
-      downloadButton.type = "button";
-      downloadButton.textContent = "Download my code";
-      downloadButton.disabled = true;
-      downloadButton.addEventListener("click", downloadCode);
-      resetButton.after(downloadButton);
-    }
-    document.querySelector(".privacy-note")?.append(" They are saved in this browser on this device until you reset the sketch or clear the browser's site data.");
+    downloadButton?.addEventListener("click", downloadCode);
 
     limitInputToPreview();
     select.addEventListener("change", () => loadSketch(select.value));
@@ -336,6 +363,12 @@
       code.value = originalCode;
       saveDraft();
       render(originalCode);
+    });
+    // The page's security policy blocks files from other websites.
+    document.addEventListener("securitypolicyviolation", (event) => {
+      if (/^https?:/.test(event.blockedURI)) {
+        writeStatus(`The Lab cannot load files from other websites: ${event.blockedURI}`, true);
+      }
     });
     // Only needed when the browser could not store the edits.
     window.addEventListener("beforeunload", (event) => {

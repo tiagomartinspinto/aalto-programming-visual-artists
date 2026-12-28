@@ -1,6 +1,6 @@
 // Particles Follow
 // One Particle is a recipe for one thing - the same idea as a
-// function in Session 05, except this recipe also carries its own
+// function in Session 5, except this recipe also carries its own
 // values (position, speed, life) instead of just drawing something.
 // The particles array stores as many particles as currently exist,
 // the same idea as the dots array in Array of Dots, just holding

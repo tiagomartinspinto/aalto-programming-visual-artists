@@ -1,5 +1,5 @@
 Programming for Visual Artists
-Session 06 - Recursive Tree
+Session 6 - Recursive Tree
 
 You have been given a tree made of one function that calls itself.
 Your task is to find that function, find the rule that eventually
@@ -15,28 +15,28 @@ tree with a different starting length.
 
 ---
 
-STEP 2 - Find branch()
+STEP 2 - Find `branch()`
 
-Find the branch(length, angle) function. It draws one line, moves to
-the end of that line, and then - inside an if statement - calls
-branch() again, twice.
+Find the `branch(length, angle)` function. It draws one line, moves to
+the end of that line, and then, inside an `if` statement, calls
+`branch()` again, twice.
 
 ---
 
 STEP 3 - Find Where It Calls Itself
 
 A function that calls itself is recursive. Find the two lines inside
-branch() that call branch() again, each time with a smaller length
-(length * 0.67) and a mirrored angle (angle and -angle). Every branch
+`branch()` that call `branch()` again, each time with a smaller length
+(`length * 0.67`) and a mirrored angle (`angle` and `-angle`). Every branch
 is really just two smaller copies of the same rule.
 
 ---
 
 STEP 4 - Find the Stopping Condition
 
-Find if (length > 8). This is the base case: the condition that
-eventually becomes false and stops branch() from calling itself
-again. Without it, branch() would try to keep calling itself on
+Find `if (length > 8)`. This is the base case: the condition that
+eventually becomes `false` and stops `branch()` from calling itself
+again. Without it, `branch()` would try to keep calling itself on
 shorter and shorter branches forever. Trace it in your head:
 
   big branch -> two smaller branches -> four smaller branches -> ...
@@ -46,14 +46,14 @@ shorter and shorter branches forever. Trace it in your head:
 
 STEP 5 - Change the Branch-Length Multiplier
 
-Change 0.67 (in both recursive calls) to a value between 0.5 and 0.74
+Change `0.67` (in both recursive calls) to a value between `0.5` and `0.74`
 and run it. A number closer to 1 keeps branches longer for more
 levels, so the tree gets denser; a smaller number makes it thin out
 faster.
 
-Now try 0.8. A large part of the left side goes missing. The sketch has
-a safety limit, MAX_BRANCH_CALLS (maxBranchCalls in Processing): after
-4000 calls to branch() in one frame, nothing more is drawn. One side is
+Now try `0.8`. A large part of the left side goes missing. The sketch has
+a safety limit, `MAX_BRANCH_CALLS` (`maxBranchCalls` in Processing): after
+4000 calls to `branch()` in one frame, nothing more is drawn. One side is
 drawn first, so the other side is what gets cut. This is the limit
 doing its job, not a mistake in your code.
 
@@ -61,22 +61,22 @@ doing its job, not a mistake in your code.
 
 STEP 6 - Change the Angle
 
-Change the 25 or the 10 inside radians(25 + sin(frameCount * 0.02) *
-10) to change how wide the tree opens or how much it sways.
+Change the `25` or the `10` inside `radians(25 + sin(frameCount * 0.02) *
+10)` to change how wide the tree opens or how much it sways.
 
 ---
 
 STEP 7 - Change the Stopping Threshold
 
-Change 8 in the base case to a larger number (the tree stops sooner,
+Change `8` in the base case to a larger number (the tree stops sooner,
 fewer levels) or a smaller one (more levels, finer branches). A very
-small number, such as 2, also reaches the safety limit from Step 5.
+small number, such as `2`, also reaches the safety limit from Step 5.
 
 ---
 
 STEP 8 - Debugging Moment: Branches That Do Not Split
 
-Change the second recursive call's rotate(-angle) to rotate(angle),
+Change the second recursive call's `rotate(-angle)` to `rotate(angle)`,
 so both calls rotate the same way:
 
   push();
@@ -89,19 +89,18 @@ so both calls rotate the same way:
   branch(length * 0.67, angle);
   pop();
 
-In Processing, these are pushMatrix() and popMatrix() instead of
-push() and pop().
+In Processing, these are `pushMatrix()` and `popMatrix()` instead of
+`push()` and `pop()`.
 
-Run it. The sketch will not crash and no error will appear - but the
-tree will curl into a single spiral-like arm instead of forking into
-two. Ask yourself:
+Run it. The sketch will not crash and no error will appear, but the
+tree will curl into a single arm and stop forking. Ask yourself:
 
   What did I expect two recursive calls to produce?
   What actually happened?
   What is different between the two calls that should have made them
   mirror each other?
 
-Change the second call back to rotate(-angle) and confirm the tree
+Change the second call back to `rotate(-angle)` and confirm the tree
 forks again.
 
 ---
@@ -109,13 +108,9 @@ forks again.
 STEP 9 - Grow Your Own Form
 
 Combine changes to the multiplier, the angle, the stopping threshold,
-and the color until the result feels like your own branching form
-rather than the original tree.
+and the color until it no longer looks like the original tree.
 
 ---
 
-Nothing in branch() "knows" it is building a tree - it only knows how
-to draw one branch and, if that branch is still long enough, ask
-itself to draw two smaller ones. The tree shape is what that one small
-rule looks like once it has been allowed to repeat itself as many
-times as the stopping condition permits.
+`branch()` draws one line and, if that line is long enough, calls
+itself twice. The whole tree comes from that rule.

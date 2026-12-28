@@ -1,0 +1,384 @@
+/*
+ * The whole site uses this one stylesheet. The rules behind it are in DESIGN.md:
+ *   - a terminal page: Courier, capitals, black frames on white
+ *   - words on the left, drawing on the right
+ *   - drawings sit on graph paper
+ *   - color belongs to the sketches
+ */
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --ink: #000000;
+  --fill: #eeeeee;
+  --canvas: #dcdcdc; /* background(220) */
+  --rule: 2px solid var(--ink);
+  --bar: 10px solid var(--ink);
+  --graph:
+    linear-gradient(var(--ink) 1px, transparent 1px) 0 0 / 18px 18px,
+    linear-gradient(90deg, var(--ink) 1px, transparent 1px) 0 0 / 18px 18px,
+    var(--paper);
+  --mat: 14px; /* graph paper showing around a sketch */
+  --page: min(1180px, calc(100% - 36px));
+  --gap: clamp(20px, 3vw, 36px);
+  --words: minmax(0, 5fr);
+  --work: minmax(0, 7fr);
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 16px/1.5 "Courier New", Consolas, "Liberation Mono", monospace;
+}
+
+h1, h2, h3, p, ul, ol, figure, table { margin: 0; padding: 0; }
+
+h1, h2, h3 { font-weight: 900; line-height: 1.05; text-transform: uppercase; }
+h1 { font-size: clamp(28px, 5vw, 56px); }
+h2 { font-size: clamp(20px, 3vw, 30px); }
+h3 { font-size: clamp(17px, 2vw, 21px); }
+
+/* The marks around headings are decoration, so screen readers skip them. */
+h1::before { content: "/* "; content: "/* " / ""; }
+/* The no-break space keeps the closing mark with the last word. */
+h1::after { content: "\a0*/"; content: "\a0*/" / ""; }
+h2::before { content: "== "; content: "== " / ""; }
+h2::after { content: "\a0=="; content: "\a0==" / ""; }
+h3::before { content: "> "; content: "> " / ""; }
+
+p { max-width: 62ch; text-wrap: pretty; }
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 3px; }
+
+code, pre, textarea { font-family: inherit; }
+/* Capitals would change what the code says. */
+code, pre { text-transform: none; }
+p code, li code { font-weight: 700; }
+
+:focus-visible { outline: 3px double var(--ink); outline-offset: 2px; }
+::selection { background: var(--ink); color: var(--paper); }
+[hidden] { display: none !important; }
+
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  padding: 6px 10px;
+  border: var(--rule);
+  background: var(--paper);
+  font-weight: 900;
+  text-transform: uppercase;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Header, the same on every page */
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin: 8px;
+  padding: 6px 8px;
+  border: var(--rule);
+  border-bottom-width: 4px;
+  text-transform: uppercase;
+}
+.site-header a { text-decoration: none; }
+.site-name { font-weight: 900; }
+.site-name::before { content: "C:\\PVA> "; content: "C:\\PVA> " / ""; }
+.site-header nav { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; font-size: 14px; }
+.site-header nav::before { content: "[DIR]"; content: "[DIR]" / ""; margin-right: 8px; font-weight: 900; }
+
+.site-header nav a,
+.session-strip a { display: inline-flex; align-items: center; min-height: 32px; padding: 2px 6px; border: 1px solid transparent; }
+.site-header nav a::before,
+.session-strip a::before { content: "/"; content: "/" / ""; margin-right: 0.35rem; }
+.site-header nav a:hover,
+.site-header nav a[aria-current],
+.session-strip a:hover,
+.session-strip a[aria-current] { border-color: var(--ink); background: var(--fill); }
+
+/* Layout: words on the left, drawing on the right */
+
+main { width: var(--page); margin: 0 auto; padding: 0 0 64px; }
+
+.split {
+  display: grid;
+  grid-template-columns: var(--words) var(--work);
+  gap: 24px var(--gap);
+  align-items: start;
+}
+
+.section { margin-top: 44px; scroll-margin-top: 16px; }
+.section > h2 { margin-bottom: 14px; }
+.stack { display: grid; gap: 16px; justify-items: start; }
+.lede { font-size: clamp(17px, 1.6vw, 20px); }
+
+/* Actions: one framed button, everything else is an underlined link */
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+.actions a:not(.button) { padding: 8px 0; }
+
+.button,
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 4px 10px;
+  border: var(--rule);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 900;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.button::before, .text-button::before { content: "["; content: "[" / ""; }
+.button::after, .text-button::after { content: "]"; content: "]" / ""; }
+.button:hover, .text-button:hover { background: var(--fill); }
+.text-button { padding: 4px 0; border-color: transparent; }
+button:disabled { opacity: 0.5; cursor: default; }
+
+/* Home: a working sketch beside its own code */
+
+.hero, .page-head { margin-top: 36px; padding: clamp(18px, 3vw, 36px); border: var(--rule); }
+.hero .lede { margin-top: 14px; max-width: none; }
+.hero .split { margin-top: 28px; }
+.hero canvas { display: block; width: 100%; height: auto; padding: var(--mat); border: var(--rule); background: linear-gradient(var(--canvas), var(--canvas)) content-box, var(--graph); cursor: pointer; }
+
+.live-code {
+  max-width: 100%;
+  margin: 0;
+  overflow-x: auto;
+  font-size: clamp(12px, 1.05vw, 14px);
+  line-height: 2.1;
+  white-space: pre;
+}
+.live-code input {
+  width: calc(var(--digits, 3) * 1ch + 12px);
+  height: max(1.75em, 24px);
+  padding: 0 4px;
+  border: var(--rule);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 900;
+  text-align: center;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.live-code input:focus { outline: 3px double var(--ink); outline-offset: 1px; background: var(--fill); }
+
+/* Home: the seven sessions */
+
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 32px; margin-bottom: 14px; }
+
+.session-row { padding: 18px; border: var(--rule); border-left: var(--bar); }
+.session-row + .session-row { margin-top: 14px; }
+.session-row h3 a { text-decoration: none; }
+.session-row h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.session-row h3::before { content: none; }
+.session-text { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: 10px 0; align-items: baseline; }
+.session-text p { grid-column: 2; }
+.session-number { font-size: clamp(17px, 2vw, 21px); font-weight: 900; line-height: 1.05; }
+.session-number::before { content: "/"; }
+
+/* Sketches in one row share a height; each keeps its real canvas proportions. */
+.sketch-wall { display: flex; flex-wrap: wrap; gap: 14px; list-style: none; }
+.sketch-wall li {
+  --edge: calc(2 * var(--mat) + 4px);
+  flex: var(--ratio) 1 calc(var(--ratio) * 160px + var(--edge));
+  max-width: min(100%, calc(var(--ratio) * 300px + var(--edge)));
+  min-width: min(100%, 190px);
+}
+/* The padding shows the graph paper; the sketch inside keeps its proportions. */
+.sketch-frame { box-sizing: content-box; display: block; width: calc(100% - 2 * var(--mat) - 4px); padding: var(--mat); border: var(--rule); background: var(--graph); aspect-ratio: var(--ratio); }
+.sketch-wall a { display: inline-block; padding: 8px 0; }
+
+/* Projects and comparison */
+
+.brief-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 32px var(--gap); list-style: none; }
+.after-list { margin-top: 32px; }
+.brief-list li { display: grid; gap: 8px; align-content: start; }
+
+.compare { width: 100%; border-collapse: collapse; text-align: left; }
+.compare th, .compare td { padding: 10px 14px; border: var(--rule); vertical-align: top; font-weight: 400; }
+.compare thead th { font-weight: 900; text-transform: uppercase; }
+.compare code { font-size: 0.92em; }
+
+.site-footer { display: grid; gap: 6px; width: var(--page); margin: 0 auto; padding: 8px 0 32px; border-top: var(--rule); font-size: 14px; text-transform: uppercase; }
+.site-footer .quiet { font-size: 12px; }
+.site-footer p { max-width: 80ch; }
+
+/* Session pages */
+
+.session-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; width: var(--page); margin: 20px auto -20px; font-size: 14px; text-transform: uppercase; }
+.session-strip > span { font-weight: 900; }
+.session-strip ol { display: flex; flex-wrap: wrap; gap: 2px; list-style: none; }
+.session-strip a { min-width: 38px; text-decoration: none; }
+.session-strip a[aria-current] { font-weight: 900; }
+
+.page-head { display: grid; gap: 14px; }
+
+.plan { display: grid; border: var(--rule); }
+.plan > div { padding: 16px 18px; border-bottom: var(--rule); }
+.plan .text-button { justify-self: start; margin: 4px 16px; }
+/* The plan stays in view while the sketches scroll past it. */
+@media (min-width: 861px) and (min-height: 600px) { .plan { position: sticky; top: 24px; } }
+.plan h2 { margin-bottom: 8px; font-size: 18px; }
+
+.sketch-list { display: grid; gap: 14px; width: 100%; list-style: none; }
+.sketch-note { margin-bottom: 20px; }
+.sketch-item { display: grid; gap: 12px; border: var(--rule); border-left: var(--bar); padding: 0 18px 16px; }
+/* The graph paper runs the full width of the box; the sketch is centered on it. */
+.sketch-item .sketch-frame { --size: min(100% - 28px, var(--ratio) * 340px); width: var(--size); margin: 0 -18px 4px; padding: var(--mat) calc((100% + 36px - var(--size)) / 2); border-width: 0 0 2px; }
+.sketch-item h2 { font-size: 21px; }
+.sketch-item h2::before { content: "> "; content: "> " / ""; }
+.sketch-item h2::after { content: none; }
+
+.idea { display: grid; grid-template-columns: var(--words) var(--work); gap: 20px var(--gap); align-items: center; padding: 18px; border: var(--rule); }
+.idea + .idea { margin-top: 14px; }
+.idea h2 { margin-bottom: 14px; }
+.idea img { display: block; width: 100%; max-width: 640px; height: auto; }
+.next-session { max-width: none; margin-top: 44px; font-weight: 900; text-transform: uppercase; }
+
+/* Project briefs */
+
+.brief { padding: 18px; border: var(--rule); }
+.brief.section { margin-top: 14px; }
+.brief .stack { gap: 18px; }
+.brief p { max-width: 68ch; }
+
+/* Worksheets: steps on the left, the sketch in view on the right */
+
+p code, li code, h2 code, h3 code { font-size: 1em; }
+.worksheet-step { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); margin-top: 32px; padding-top: 20px; border-top: var(--rule); scroll-margin-top: 0; }
+.worksheet-step > div { display: grid; grid-column: 2; gap: 14px; min-width: 0; }
+.worksheet-step h2, .step-number { font-size: 20px; font-weight: 900; line-height: 1.15; }
+.worksheet-step h2::before, .worksheet-step h2::after { content: none; }
+.worksheet pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; padding: 4px 0 4px 16px; border-left: 3px solid var(--ink); font-size: 15px; line-height: 1.6; }
+.worksheet ol, .worksheet ul { display: grid; gap: 8px; max-width: 62ch; padding-left: 1.3em; }
+.worksheet-sketch .sketch-frame { max-width: min(100% - 2 * var(--mat) - 4px, var(--ratio) * 440px); }
+@media (min-width: 861px) { .split.worksheet { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+@media (min-width: 861px) and (min-height: 600px) { .worksheet-sketch { position: sticky; top: 24px; } }
+
+/* A sketch on its own page */
+
+.sketch-page main { padding-top: 28px; }
+.sketch-page #sketch { width: fit-content; max-width: 100%; padding: var(--mat); border: var(--rule); background: var(--graph); }
+.sketch-page canvas { display: block; width: auto !important; max-width: 100% !important; height: auto !important; max-height: calc(100vh - 160px); outline: var(--rule); }
+
+.embedded, .embedded body { height: 100%; overflow: hidden; font-family: sans-serif; }
+.embedded .site-header, .embedded .sketch-words, .embedded .skip-link { display: none; }
+.embedded main, .embedded .split { display: block; width: 100%; margin: 0; padding: 0; }
+.embedded #sketch { width: 100%; padding: 0; border: 0; }
+.embedded canvas { width: 100% !important; max-height: none; outline: 2px solid #000; outline-offset: -2px; }
+.pointer-demo { position: fixed; top: 0; left: 0; width: 18px; pointer-events: none; }
+
+/* Lab: code on the left, result on the right, both in view */
+
+.lab-page { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); min-height: 100vh; }
+.lab-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; padding: 8px 18px 16px; }
+
+.lab-bar select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 36px 6px 10px;
+  border: var(--rule);
+  border-radius: 0;
+  /* Safari ignores the size of a select unless its own look is turned off. */
+  appearance: none;
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+}
+
+.lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px 18px;
+  width: auto;
+  margin: 0;
+  padding: 0 18px 24px;
+}
+.lab-code { display: grid; grid-template-rows: auto minmax(360px, 1fr) auto auto; gap: 12px; min-width: 0; }
+.lab-code textarea {
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  padding: 14px;
+  border: var(--rule);
+  border-radius: 0;
+  resize: vertical;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.55;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+}
+.status { min-height: 27px; }
+.status.error { padding: 6px 8px; border: var(--rule); font-weight: 900; }
+.lab-page h1 { font-size: clamp(22px, 2.4vw, 30px); }
+.lab-page h1 + p { margin-top: 6px; }
+.lab-note { max-width: none; font-size: 15px; }
+.file-warning { margin: 0 18px 16px; padding: 12px 16px; border: var(--rule); }
+
+.lab-stage { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.preview-frame { display: grid; justify-items: center; padding: 18px; border: var(--rule); background: var(--graph); }
+/* Sliders and buttons a sketch adds are placed from the canvas corner. */
+.sketch-mount { position: relative; max-width: 100%; }
+.preview-frame canvas { display: block; width: auto !important; max-width: 100% !important; height: auto !important; max-height: calc(100vh - 170px); outline: var(--rule); }
+.load-message { display: grid; gap: 6px; padding: 20px; border: var(--rule); background: var(--paper); }
+
+@media (max-width: 860px) {
+  .sketch-wall { gap: 20px 16px; }
+  .sketch-wall li { flex-basis: calc(var(--ratio) * 110px + var(--edge)); min-width: 130px; }
+  .split, .idea { grid-template-columns: minmax(0, 1fr); }
+  .lab { grid-template-columns: minmax(0, 1fr); }
+  .lab-stage, .worksheet-sketch { order: -1; }
+  .worksheet-step { grid-template-columns: 2.4rem minmax(0, 1fr); }
+  .preview-frame canvas { max-height: 60vh; }
+  /* iPhones zoom in on text fields smaller than 16px. */
+  #code { font-size: 16px; }
+  .compare th, .compare td { padding-right: 14px; }
+  .compare code { font-size: 0.82em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* On phones the decorative prompts cost more room than they are worth. */
+@media (max-width: 480px) {
+  .site-name::before, .site-header nav::before { content: none; }
+  :root { --mat: 10px; --page: calc(100% - 20px); }
+}

@@ -5,50 +5,35 @@
 
 Aalto University course materials maintained by Tiago Martins Pinto.
 
-This repository is organized by school year so course readers can find sessions, sketches, slides, and examples in one course home.
+The live site shows the current academic year. Earlier years are kept in this repository as a record.
 
-**Authorship and responsibility:** This site and its course materials are authored and maintained by Tiago Martins Pinto. The materials may be used in teaching at Aalto University, but this is a personal teaching portfolio and course archive, not an official Aalto University publication. Responsibility for the content rests with the author.
+**Authorship and responsibility:** This site and its course materials are authored and maintained by Tiago Martins Pinto. The materials may be used in teaching at Aalto University, but this is a personal teaching site and course archive, not an official Aalto University publication. Responsibility for the content rests with the author.
 
-**Public repository warning:** This repository is public. Do not commit grades, unpublished third-party work, personal data, or internal university material. GitHub Pages exposes all committed site content publicly.
+**Public repository warning:** This repository is public. Do not commit grades, unpublished third-party work, personal data, or internal university material. Anyone can read everything committed here, including files that are not on the live site.
 
 Live site: [tiagomartinspinto.github.io/aalto-programming-visual-artists](https://tiagomartinspinto.github.io/aalto-programming-visual-artists/)
 
-## School Years
+## What is here
 
-- [2026-2027](years/2026-2027/) - current academic year; Sessions 01-07 published, more added as the course develops
-- [2025-2026](years/2025-2026/)
-- [2024-2025](years/2024-2025/)
-- [Generated course index](COURSE_INDEX.md)
-- [Project direction](PROJECT_DIRECTION.md)
-- [Design language](DESIGN.md)
-- [Architecture overview](ARCHITECTURE.md)
-- [Security and public-content guidance](SECURITY.md)
-- [Preview manifest](PREVIEW_MANIFEST.md)
-- [Changelog](CHANGELOG.md)
-- [Media inventory](MEDIA_INVENTORY.md)
+- [years/2026-2027/](years/2026-2027/) is the current year: seven sessions, thirteen sketches, the Lab and the projects.
+- [archive/](archive/) holds 2024-2025 and 2025-2026. They are not on the live site.
+- [MAINTAINING.md](MAINTAINING.md) explains how to change the site and start a new year.
+- [PROJECT_DIRECTION.md](PROJECT_DIRECTION.md) and [DESIGN.md](DESIGN.md) explain why it is the way it is.
+- [ARCHITECTURE.md](ARCHITECTURE.md), [PROJECT_STATUS.md](PROJECT_STATUS.md), [CHANGELOG.md](CHANGELOG.md) and [SECURITY.md](SECURITY.md) cover the rest.
 
-## Structure
+## Working on it
 
-Each school year should stay self-contained:
-
-```text
-years/
-  2026-2027/
-  2025-2026/
-  2024-2025/
+```bash
+npm run build
 ```
 
-When adding a new school year, use the generator to create the folder scaffold, then add only the real course content and link it from the root `index.html` and `404.html`.
+writes the generated pages and the public copy in `_site/`. Then
 
-## Maintenance
+```bash
+npm run check
+```
 
-- Read [MAINTAINING.md](MAINTAINING.md) before adding a new year, session, or sketch.
-- Start a new course folder with `npm run new:year -- YYYY-YYYY`; it creates the standard archive page, stylesheet, data file, and content folders without copying old session metadata or live links.
-- Run `npm run build:index` after changing course material.
-- Run `npm run check` before pushing. It checks generated indexes, local links, course data links, anchors, accessibility labels, visible counts, update markers, typo-prone paths, private-file patterns, and asset-size warnings.
-- `404.html` uses links that start with the GitHub Pages project path `/aalto-programming-visual-artists/` so they work from any missing URL. The server in `tools/static-server.mjs` handles that prefix and serves the 404 page; a generic server started at the repository root does not, so the 404 page appears unstyled there. If the repository is renamed or moves to a custom domain, update the path in `404.html` and `tools/static-server.mjs`.
-- Run `npm run smoke:browser` for a browser smoke test after installing Playwright locally. Set `PVA_SITE_URL` to test GitHub Pages instead of a local server.
-- Keep local scratch files, private exports, and operating-system metadata out of the repository.
+checks links, course data and page requirements. Neither needs anything installed besides Node 22.
 
 ## Attribution And Licensing
 
@@ -56,4 +41,4 @@ Reused examples and teaching libraries should stay attributed in the relevant pa
 
 ## Publishing
 
-GitHub Pages publishes the static site from `main`. The quality workflow checks the repository before deployment work continues.
+GitHub Pages publishes `_site/` through the workflow in `.github/workflows/pages.yml` when `main` changes. The Pages source in the repository settings must be "GitHub Actions"; see [MAINTAINING.md](MAINTAINING.md#publishing).

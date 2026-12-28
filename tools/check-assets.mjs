@@ -1,7 +1,7 @@
-import { readdirSync, statSync } from "node:fs";
+import { statSync } from "node:fs";
 import path from "node:path";
+import { relative, root, walk } from "./live-site.mjs";
 
-const root = process.cwd();
 const warnings = [];
 const limits = new Map([
   [".pdf", 30 * 1024 * 1024],
@@ -15,26 +15,13 @@ const limits = new Map([
   [".css", 600 * 1024],
 ]);
 
-function walk(directory) {
-  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const fullPath = path.join(directory, entry.name);
-    if (entry.name === ".git" || entry.name === "node_modules") return [];
-    if (entry.isDirectory()) return walk(fullPath);
-    return [fullPath];
-  });
-}
-
-function rel(filePath) {
-  return path.relative(root, filePath).replaceAll(path.sep, "/");
-}
-
 for (const file of walk(root)) {
   const extension = path.extname(file).toLowerCase();
   const limit = limits.get(extension);
   if (!limit) continue;
   const size = statSync(file).size;
   if (size > limit) {
-    warnings.push(`${rel(file)} is ${(size / 1024 / 1024).toFixed(1)} MB; consider compression or a smaller teaching asset.`);
+    warnings.push(`${relative(file)} is ${(size / 1024 / 1024).toFixed(1)} MB; consider compression or a smaller teaching asset.`);
   }
 }
 

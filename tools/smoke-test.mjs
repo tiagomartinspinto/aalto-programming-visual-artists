@@ -1,12 +1,13 @@
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { loadCourseData } from "./course-data-loader.mjs";
+import { livePath, liveYear, publishedFiles, relative, root } from "./live-site.mjs";
 import { startStaticServer } from "./static-server.mjs";
 
-const root = process.cwd();
+// Tests the built site in _site/, exactly as visitors get it, or the site at
+// PVA_SITE_URL when that is set.
 const explicitSiteUrl = process.env.PVA_SITE_URL;
-const expectedYearSections = ["current-session", "web-sketches", "lab", "sessions", "slides", "assignments", "comparison"];
-const viewports = [{ width: 1280, height: 800 }, { width: 820, height: 900 }, { width: 390, height: 844 }];
+const viewports = [{ width: 1280, height: 800 }, { width: 820, height: 900 }, { width: 390, height: 844 }, { width: 320, height: 700 }];
 
 async function withTimeout(promise, ms, message) {
   let timer;
@@ -29,54 +30,12 @@ async function loadPlaywright() {
   }
 }
 
-// --- Academic-year discovery -------------------------------------------------
-// Future years need no changes here: each published years/YYYY-YYYY/ folder is
-// discovered from the repository itself, and expected counts come from its
-// own course-data.js rather than being hard-coded per year.
-
-function isDirectory(filePath) {
-  try {
-    return statSync(filePath).isDirectory();
-  } catch {
-    return false;
-  }
-}
-
-function discoverYears() {
-  const yearsRoot = path.join(root, "years");
-  if (!isDirectory(yearsRoot)) return [];
-  const names = readdirSync(yearsRoot, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && /^\d{4}-\d{4}$/.test(entry.name))
-    .map((entry) => entry.name)
-    .sort();
-
-  return names.map((year) => {
-    const yearPath = path.join(yearsRoot, year);
-    const data = loadCourseData(path.join(yearPath, "course-data.js")) || {};
-    const sessionsCount = (data.sessions || []).length;
-    const sketchesCount = (data.sketches || []).length;
-    const slidesCount = (data.slides || []).length;
-    return {
-      year,
-      urlPath: `/years/${year}/`,
-      yearPath,
-      data,
-      sessionsCount,
-      sketchesCount,
-      slidesCount,
-      hasLab: existsSync(path.join(yearPath, "web", "lab.html")),
-      isEmpty: sessionsCount === 0 && sketchesCount === 0 && slidesCount === 0,
-    };
-  });
-}
-
-// Newest (last, since YYYY-YYYY sorts chronologically) year matching `predicate`.
-function findNewest(years, predicate) {
-  for (let index = years.length - 1; index >= 0; index -= 1) {
-    if (predicate(years[index])) return years[index];
-  }
-  return null;
-}
+const liveSite = {
+  year: liveYear,
+  urlPath: `/years/${liveYear}/`,
+  yearPath: livePath,
+  data: loadCourseData(path.join(livePath, "course-data.js")),
+};
 
 // A sketch "animates" here if it defines draw(), does not immediately stop
 // its own loop, and changes state on its own each frame (frameCount, or a
@@ -100,11 +59,6 @@ function findAnimatedSketch(yearInfo) {
 async function expectCount(page, selector, expected, label) {
   const count = await page.locator(selector).count();
   if (count !== expected) throw new Error(`${label} expected exactly ${expected}, found ${count}`);
-}
-
-async function expectAtLeastCount(page, selector, minimum, label) {
-  const count = await page.locator(selector).count();
-  if (count < minimum) throw new Error(`${label} expected at least ${minimum}, found ${count}`);
 }
 
 async function expectNoHorizontalOverflow(page, label) {
@@ -131,256 +85,141 @@ async function expectCanvasChanges(locator, label) {
   if (!changed) throw new Error(`${label} did not visibly animate`);
 }
 
-function expectSectionOrder(structure, label) {
-  const actual = JSON.stringify(structure.sections);
-  const expected = JSON.stringify(expectedYearSections);
-  if (actual !== expected) throw new Error(`${label} section order changed: ${actual}`);
-}
-
-function withoutCounts(structure) {
-  return {
-    ...structure,
-    fallbackLinks: structure.fallbackLinks.map((link) => ({
-      href: link.href.replace(/session-\d+\.pdf$/, "session-NN.pdf"),
-      target: link.target,
-      rel: link.rel,
-    })).slice(0, 1),
-    enhancedOptions: structure.enhancedOptions.length ? ["0..n"] : [],
-  };
-}
-
-function expectSameStructure(left, right, label) {
-  const normalizedLeft = JSON.stringify(withoutCounts(left));
-  const normalizedRight = JSON.stringify(withoutCounts(right));
-  if (normalizedLeft !== normalizedRight) {
-    throw new Error(`${label} structures drifted:\n${normalizedLeft}\n${normalizedRight}`);
-  }
-}
-
 let server = null;
-const baseUrl = explicitSiteUrl || (server = await startStaticServer({ rootDir: root, preferredPort: 8123 })).url;
+const baseUrl = explicitSiteUrl || (server = await startStaticServer({ rootDir: path.join(root, "_site"), preferredPort: 8124 })).url;
 
 function site(urlPath) {
-  return new URL(urlPath, baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`).toString();
+  return new URL(urlPath.replace(/^\//, ""), baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`).toString();
 }
 
 // --- Page-level checks ---------------------------------------------------
 
-async function yearStructure(page, urlPath) {
-  await page.goto(site(urlPath), { waitUntil: "domcontentloaded" });
-  return page.evaluate(() => {
-    const className = (element) => [...element.classList].sort().join(".");
-    const childSignature = (selector) => {
-      const element = document.querySelector(selector);
-      return element ? [...element.children].map((child) => `${child.tagName.toLowerCase()}#${child.id || ""}.${className(child)}`) : [];
-    };
-    return {
-      sections: [...document.querySelectorAll("main > section")].map((section) => section.id).filter(Boolean),
-      navHrefs: [...document.querySelectorAll(".topbar nav a")].map((link) => link.getAttribute("href")),
-      searchFilters: [...document.querySelectorAll("[data-search-type]")].map((button) => button.dataset.searchType),
-      currentSessionChildren: childSignature(".current-session-card"),
-      courseSearchChildren: childSignature(".course-search"),
-      slideReaderChildren: childSignature(".slides-reader"),
-      slideControlsChildren: childSignature(".slide-controls"),
-      slideViewerChildren: childSignature(".slide-viewer"),
-      slideViewerBarChildren: childSignature(".slide-viewer-bar"),
-      slideActionsChildren: childSignature(".slide-actions"),
-      pdfPanelChildren: childSignature(".pdf-panel"),
-      assignmentGridTag: document.querySelector("#assignments .feature-grid")?.tagName.toLowerCase() || "",
-      sessionsGridTag: document.querySelector("#sessions .sessions")?.tagName.toLowerCase() || "",
-      footerChildren: childSignature("footer.footer"),
-      fallbackLinks: [...document.querySelectorAll(".slide-fallback-list a")].map((link) => ({
-        href: link.getAttribute("href"),
-        target: link.getAttribute("target"),
-        rel: link.getAttribute("rel"),
-      })),
-      enhancedOptions: [...document.querySelectorAll("#slide-select option")].map((option) => option.value),
-      shortcutButtons: [...document.querySelectorAll(".slide-buttons, .slide-picker")].map((element) => ({
-        tag: element.tagName.toLowerCase(),
-        visible: Boolean(element.offsetParent),
-      })),
-    };
-  });
-}
+// Every public page opens without errors or sideways scrolling, at desktop,
+// tablet, phone and very narrow widths, and has one main heading.
+async function checkEveryPage(browser) {
+  const pages = publishedFiles().map(relative).filter((name) => name.endsWith(".html"))
+    // The old year address only forwards to the home page and is checked below.
+    .filter((name) => name !== `years/${liveYear}/index.html`)
+    .map((name) => name.replace(/(^|\/)index\.html$/, "$1"));
 
-async function noJsYearStructure(browser, urlPath) {
-  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 800 } });
-  const page = await context.newPage();
-  const structure = await yearStructure(page, urlPath);
-  await context.close();
-  return structure;
-}
-
-async function checkCardCounts(page, yearInfo) {
-  await page.goto(site(yearInfo.urlPath), { waitUntil: "domcontentloaded" });
-  await expectCount(page, ".web-card", yearInfo.sketchesCount, `${yearInfo.year} sketch cards`);
-  await expectCount(page, ".session-card", yearInfo.sessionsCount, `${yearInfo.year} session cards`);
-}
-
-// A generic search check: every sketch title is guaranteed present in its
-// own year's search index, so no year-specific search term needs hard-coding.
-async function checkSearch(page, yearInfo) {
-  if (yearInfo.sketchesCount === 0) return;
-  const term = yearInfo.data.sketches[0].title.split(" ")[0];
-  await page.goto(site(yearInfo.urlPath), { waitUntil: "domcontentloaded" });
-  await page.locator("#course-search-input").fill(term);
-  await page.locator('[data-search-type="sketch"]').click();
-  await expectAtLeastCount(page, ".search-result-link", 1, `${yearInfo.year} sketch search for "${term}"`);
-}
-
-// A year without decks says so and offers no slide navigation, filter, or viewer.
-async function expectNoSlideControls(page, label) {
-  for (const selector of ['nav a[href="#slides"]', '[data-search-type="slide"]', ".slide-viewer"]) {
-    if (await page.locator(selector).isVisible()) throw new Error(`${label} shows ${selector} with zero slide decks`);
-  }
-  const notice = page.locator("#slides .slide-list-label");
-  if (!(await notice.isVisible()) || !(await notice.textContent())?.includes("no slide decks")) {
-    throw new Error(`${label} is missing a visible "no slide decks" message`);
-  }
-}
-
-async function expectSlideReader(page, yearInfo) {
-  const { year, slidesCount } = yearInfo;
-  await page.goto(site(yearInfo.urlPath), { waitUntil: "domcontentloaded" });
-
-  const heading = await page.locator("#slides h2").textContent();
-  if (heading?.trim() !== "Slide Decks") throw new Error(`${year} must label the PDF section as Slide Decks`);
-  if ((await page.locator(".slides-reader").getAttribute("aria-label")) !== "Slide deck selector") {
-    throw new Error(`${year} Slide Decks panel has the wrong aria label`);
-  }
-  if ((await page.locator("#slide-frame").count()) !== 0) throw new Error(`${year} still uses a year-level PDF iframe`);
-
-  if (slidesCount === 0) {
-    // A newly scaffolded year must not pretend to have slide decks yet.
-    if ((await page.locator("#slide-select").count()) !== 0) {
-      throw new Error(`${year} should not show a slide selector with zero slide decks`);
-    }
-    await expectNoSlideControls(page, year);
-    return;
-  }
-
-  await expectCount(page, "#slide-select option", slidesCount, `${year} slide deck options`);
-  await expectCount(page, "#slide-direct-link", 1, `${year} direct PDF link`);
-  await expectCount(page, "#slide-panel-message", 1, `${year} PDF fallback message`);
-  await expectCount(page, ".pdf-panel", 1, `${year} PDF panel`);
-  if (!(await page.locator("#slide-select").isVisible())) throw new Error(`${year} enhanced slide select is not visible`);
-  if ((await page.locator(".slide-buttons, .slide-picker").count()) !== 0) {
-    throw new Error(`${year} still renders shortcut slide buttons after JavaScript enhancement`);
-  }
-
-  const direct = page.locator("#slide-direct-link");
-  if ((await direct.getAttribute("target")) !== "_blank") throw new Error(`${year} direct PDF link does not open in a new tab`);
-  const relAttr = await direct.getAttribute("rel");
-  if (!relAttr?.includes("noopener") || !relAttr.includes("noreferrer")) {
-    throw new Error(`${year} direct PDF link is missing rel safety attributes`);
-  }
-  const fallback = await page.locator("#slide-panel-message").textContent();
-  if (!fallback?.includes("browsers block embedded PDF readers")) {
-    throw new Error(`${year} fallback message does not explain blocked embedded PDF readers`);
-  }
-
-  const expectedLastPdf = `session-${String(slidesCount).padStart(2, "0")}.pdf`;
-  await page.locator("#slide-select").selectOption(String(slidesCount - 1));
-  const finalPath = new URL(await direct.getAttribute("href"), page.url()).pathname;
-  if (!finalPath.endsWith(`/slides/${expectedLastPdf}`)) throw new Error(`${year} direct PDF link did not update to ${expectedLastPdf}`);
-
-  await page.locator("#slide-select").selectOption("0");
-  if (slidesCount > 1) {
-    await page.locator("#next-slide-deck").click();
-    const nextPath = new URL(await direct.getAttribute("href"), page.url()).pathname;
-    if (!nextPath.endsWith("/slides/session-02.pdf")) throw new Error(`${year} next deck button did not advance to session-02.pdf`);
-    await page.locator("#prev-slide-deck").click();
-    const previousPath = new URL(await direct.getAttribute("href"), page.url()).pathname;
-    if (!previousPath.endsWith("/slides/session-01.pdf")) throw new Error(`${year} previous deck button did not return to session-01.pdf`);
-  }
-  await page.locator("#prev-slide-deck").click();
-  const wrappedPath = new URL(await direct.getAttribute("href"), page.url()).pathname;
-  if (!wrappedPath.endsWith(`/slides/${expectedLastPdf}`)) throw new Error(`${year} previous deck button did not wrap to ${expectedLastPdf}`);
-}
-
-async function checkFallbackSlideList(browser, yearInfo, viewport) {
-  const { year, urlPath, slidesCount } = yearInfo;
-  const context = await browser.newContext({ javaScriptEnabled: false, viewport });
-  const page = await context.newPage();
-  try {
-    await page.goto(site(urlPath), { waitUntil: "domcontentloaded" });
-    if (slidesCount === 0) {
-      if ((await page.locator(".slide-controls a[href$='.pdf']").count()) !== 0) {
-        throw new Error(`${year} no-JS fallback should not list slide decks when there are none`);
-      }
-      await expectNoSlideControls(page, `${year} no-JS ${viewport.width}px`);
-    } else {
-      await expectCount(page, ".slide-controls a[href$='.pdf']", slidesCount, `${year} fallback slide links`);
-      if (!(await page.locator(".slide-controls").isVisible())) throw new Error(`${year} fallback slide controls are not visible without JavaScript`);
-      if (!(await page.locator(".slide-controls a[href$='.pdf']").first().isVisible())) {
-        throw new Error(`${year} first fallback slide link is not visible without JavaScript`);
-      }
-      if ((await page.locator("#slide-select").count()) !== 0) throw new Error(`${year} enhanced slide select should not exist before JavaScript runs`);
-      for (let index = 1; index <= slidesCount; index += 1) {
-        const href = `slides/session-${String(index).padStart(2, "0")}.pdf`;
-        const link = page.locator(`.slide-controls a[href="${href}"]`);
-        if ((await link.count()) !== 1) throw new Error(`${year} fallback slide list is missing ${href}`);
-        if ((await link.getAttribute("target")) !== "_blank") throw new Error(`${year} fallback ${href} does not open in a new tab`);
-        const relAttr = await link.getAttribute("rel");
-        if (!relAttr?.includes("noopener") || !relAttr.includes("noreferrer")) {
-          throw new Error(`${year} fallback ${href} is missing rel safety attributes`);
-        }
-      }
-    }
-    await expectNoHorizontalOverflow(page, `${year} no-JS ${viewport.width}px`);
-  } finally {
-    await context.close();
-  }
-}
-
-async function checkResponsiveSlideControls(page, yearInfo, viewport) {
-  const { year, urlPath, slidesCount } = yearInfo;
-  await page.setViewportSize(viewport);
-  await page.goto(site(urlPath), { waitUntil: "domcontentloaded" });
-  if (slidesCount > 0) {
-    if (!(await page.locator("#slide-select").isVisible())) throw new Error(`${year} ${viewport.width}px slide select is not visible`);
-    const fits = await page.locator(".slides-reader").evaluate((reader) => {
-      const controls = reader.querySelector(".slide-controls");
-      return reader.scrollWidth <= reader.clientWidth + 1 && (!controls || controls.scrollWidth <= controls.clientWidth + 1);
+  await Promise.all(viewports.map(async (viewport) => {
+    const context = await browser.newContext({ viewport });
+    const page = await context.newPage();
+    const problems = [];
+    page.on("pageerror", (error) => problems.push(error.message));
+    page.on("console", (message) => {
+      // p5.js asks for motion sensors, which the preview sandbox refuses.
+      if (message.type() === "error" && !message.text().includes("accelerometer")) problems.push(message.text());
     });
-    if (!fits) throw new Error(`${year} ${viewport.width}px slide controls overflow their panel`);
-  } else {
-    await expectNoSlideControls(page, `${year} ${viewport.width}px`);
-  }
-  await expectNoHorizontalOverflow(page, `${year} JS ${viewport.width}px`);
+    try {
+      for (const name of pages) {
+        const label = `/${name} at ${viewport.width}px`;
+        await page.goto(site(name), { waitUntil: "load" });
+        await expectCount(page, "h1", 1, `${label} main headings`);
+        await expectNoHorizontalOverflow(page, label);
+        if (problems.length) throw new Error(`${label} reported: ${problems.join(" | ")}`);
+      }
+    } finally {
+      await context.close();
+    }
+  }));
 }
 
-async function expectSessionPdfPanel(page, urlPath, label, hasSlideDeck) {
-  await page.goto(site(urlPath), { waitUntil: "domcontentloaded" });
-  if ((await page.locator("iframe[src$='.pdf']").count()) !== 0) throw new Error(`${label} still embeds a PDF iframe`);
-  if (!hasSlideDeck) return; // this session honestly has no slide deck yet; nothing further to check
-  await expectCount(page, ".slides-panel", 1, `${label} PDF panel`);
-  const link = page.locator(".slides-panel a");
-  if ((await link.getAttribute("target")) !== "_blank") throw new Error(`${label} PDF link does not open in a new tab`);
-  const relAttr = await link.getAttribute("rel");
-  if (!relAttr?.includes("noopener") || !relAttr.includes("noreferrer")) throw new Error(`${label} PDF link is missing rel safety attributes`);
+async function checkHome(browser) {
+  const { sessions, sketches } = liveSite.data;
+
+  // The course list is in the HTML, so it also works without JavaScript.
+  const noJs = await browser.newContext({ javaScriptEnabled: false });
+  const plain = await noJs.newPage();
+  await plain.goto(site("/"), { waitUntil: "domcontentloaded" });
+  await expectCount(plain, ".session-row", sessions.length, "home sessions without JavaScript");
+  await expectCount(plain, ".sketch-wall li", sketches.length, "home sketches without JavaScript");
+  expectEqual(await plain.locator("#pause-sketches").isVisible(), false, "pause button without JavaScript");
+  await noJs.close();
+
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await context.newPage();
+  await page.goto(site("/"), { waitUntil: "load" });
+
+  // The hero sketch follows its boxed numbers.
+  const drawing = () => page.locator("#live-sketch").evaluate((canvas) => canvas.toDataURL());
+  const changes = async (label, action) => {
+    const before = await drawing();
+    await action();
+    if (before === await drawing()) throw new Error(`home sketch did not change after ${label}`);
+  };
+  const size = page.locator('.live-code input[name="size"]');
+  await changes("typing", () => size.fill("90"));
+  await changes("a decimal comma", () => page.locator('.live-code input[name="scale"]').fill("0,4"));
+  await changes("an arrow key", () => size.press("ArrowUp"));
+  expectEqual(await size.inputValue(), "91", "home sketch arrow key");
+  await changes("a drag", async () => {
+    const box = await page.locator('.live-code input[name="red"]').boundingBox();
+    await page.mouse.move(box.x + 8, box.y + 8);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 60, box.y + 8, { steps: 3 });
+    await page.mouse.up();
+  });
+  await changes("a click", () => page.locator("#live-sketch").click());
+  await context.close();
 }
 
-async function checkSessionPdfPanel(page, yearInfo) {
-  if (yearInfo.sessionsCount === 0) return;
-  const sessions = yearInfo.data.sessions;
-  const target = sessions.find((session) => session.id === yearInfo.data.currentSession?.id) || sessions[sessions.length - 1];
-  if (!target?.href) return;
-  const hasSlideDeck = existsSync(path.join(yearInfo.yearPath, "slides", `${target.id}.pdf`));
-  await expectSessionPdfPanel(page, `${yearInfo.urlPath}${target.href}`, `${yearInfo.year} session slides`, hasSlideDeck);
+// Previews move on their own, the drawn pointer reaches sketches that wait for
+// the mouse, and one button pauses and resumes them all.
+async function checkPreviews(browser) {
+  const animated = findAnimatedSketch(liveSite);
+  const mouseDriven = liveSite.data.sketches.find((sketch) => sketch.demo === "move");
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await context.newPage();
+  const frameOf = (sketch) => page.locator(`.sketch-frame[src*="/${sketch.id}/"]`);
+  const canvasOf = (sketch) => page.frameLocator(`.sketch-frame[src*="/${sketch.id}/"]`).locator("canvas");
+  for (const sketch of [animated, mouseDriven].filter(Boolean)) {
+    await page.goto(site(`${liveSite.urlPath}sessions/${sketch.session}/`), { waitUntil: "load" });
+    expectEqual(await frameOf(sketch).getAttribute("sandbox"), "allow-scripts", `${sketch.title} preview sandbox`);
+    await frameOf(sketch).scrollIntoViewIfNeeded();
+    await expectCanvasChanges(canvasOf(sketch), `${sketch.title} preview`);
+    const sample = () => canvasOf(sketch).evaluate((canvas) => canvas.toDataURL());
+    await page.locator("#pause-sketches").click();
+    await page.waitForTimeout(200);
+    const paused = await sample();
+    await page.waitForTimeout(500);
+    if (paused !== await sample()) throw new Error(`${sketch.title} preview kept moving after Pause sketches`);
+    await page.locator("#pause-sketches").click();
+    await expectCanvasChanges(canvasOf(sketch), `${sketch.title} preview after Play sketches`);
+  }
+  await context.close();
+
+  // With reduced motion, previews wait for Play.
+  if (!animated) return;
+  const calm = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+  const calmPage = await calm.newPage();
+  await calmPage.goto(site(`${liveSite.urlPath}sessions/${animated.session}/`), { waitUntil: "load" });
+  await calmPage.locator(`.sketch-frame[src*="/${animated.id}/"]`).scrollIntoViewIfNeeded();
+  const canvas = calmPage.frameLocator(`.sketch-frame[src*="/${animated.id}/"]`).locator("canvas");
+  await canvas.waitFor();
+  await calmPage.waitForTimeout(1000);
+  const sample = () => canvas.evaluate((element) => element.toDataURL());
+  const before = await sample();
+  await calmPage.waitForTimeout(500);
+  if (before !== await sample()) throw new Error("previews move although the visitor asked for reduced motion");
+  expectEqual(await calmPage.locator("#pause-sketches").textContent(), "Play sketches", "reduced-motion button label");
+  await calmPage.locator("#pause-sketches").click();
+  await expectCanvasChanges(canvas, "preview after Play sketches with reduced motion");
+  await calm.close();
 }
 
-async function expectHomeMetadata(page) {
-  await expectCount(page, ".footer .footer-note", 1, "homepage footer authorship note");
-  if ((await page.locator(".site-note").count()) !== 0) {
-    throw new Error("homepage still presents authorship as a large site-note block");
+async function checkAddresses(page) {
+  // The old year page forwards to the home page.
+  await page.goto(site(liveSite.urlPath), { waitUntil: "load" });
+  await page.waitForURL(site("/"), { timeout: 5000 });
+
+  // Older years, docs and tools are not public.
+  for (const name of ["archive/2024-2026/index.html", "years/2025-2026/", "years/2024-2025/", "README.md", "tools/check-site.mjs"]) {
+    const response = await page.goto(site(name));
+    expectEqual(response.status(), 404, `status of /${name}`);
   }
-  const note = (await page.locator(".footer .footer-note").textContent())?.trim() || "";
-  if (!note.includes("Authored and maintained by Tiago Martins Pinto") ||
-      !note.includes("not an official Aalto University publication") ||
-      note.length > 180) {
-    throw new Error("homepage authorship note is missing or too prominent");
-  }
+  await page.locator("main a.button").click();
+  await page.waitForSelector(".hero");
 }
 
 // Every sketch listed for a year should load and run cleanly in the Lab, not
@@ -469,6 +308,36 @@ async function checkLabCallbacks(page, yearInfo, sketchId) {
     const text = await page.locator("#status").textContent();
     if (text !== `Error in ${name}(): Smoke ${name}`) throw new Error(`${year} Lab did not report an error in ${name}(): "${text}"`);
     await page.setViewportSize({ width: 1280, height: 800 });
+  }
+}
+
+// Code from AI tools and web pages: names that must not clash with the Lab's
+// own, sliders, late errors, and pastes that are not a p5.js sketch.
+async function checkLabPastedCode(page, yearInfo, sketchId) {
+  const { year } = yearInfo;
+  const status = page.locator("#status");
+  await openLab(page, yearInfo, sketchId);
+  await runLabCode(page, "let p;\nlet runState = 1;\nfunction setup() { createCanvas(200, 200); p = createVector(9, 9); }\nfunction draw() { circle(p.x, p.y, 9); }");
+  if (!(await status.textContent()).startsWith("Your sketch is running.")) throw new Error(`${year} Lab: a variable named p stops the sketch`);
+
+  await runLabCode(page, "function setup() { createCanvas(200, 200); createSlider(0, 9, 1).position(10, 10); }");
+  const canvas = await page.locator("#preview canvas").boundingBox();
+  const slider = await page.locator('input[type="range"]').boundingBox();
+  if (slider.x < canvas.x || slider.y < canvas.y) throw new Error(`${year} Lab: a slider is placed outside the sketch`);
+
+  const messages = [
+    ["async function setup() { createCanvas(200, 200); await null; missing(); }", "Error in setup(): missing is not defined"],
+    ["```javascript\nfunction setup() {}\n```", "``` marks"],
+    ["<!DOCTYPE html>\n<html></html>", "web page (HTML)"],
+    ["void setup() {\n  size(200, 200);\n}", "Processing code"],
+    ["function setup() { createCanvas(200, 200); loadImage('https://example.com/a.png'); }", "cannot load files from other websites"],
+  ];
+  for (const [source, expected] of messages) {
+    await page.locator("#code").fill(source);
+    await page.locator("#run-button").click();
+    await page.waitForTimeout(200);
+    const text = await status.textContent();
+    if (!text.includes(expected)) throw new Error(`${year} Lab message for pasted code: expected "${expected}", got "${text}"`);
   }
 }
 
@@ -596,7 +465,8 @@ async function checkLabLayoutAndText(page, yearInfo) {
     await openLab(page, yearInfo, sketch.id);
     await expectNoHorizontalOverflow(page, `${yearInfo.year} Lab "${sketch.id}" at 320px`);
     const meta = await page.locator("#sketch-meta").textContent();
-    if (!meta.startsWith(`${sketch.session}. `) || !/^[A-Z]/.test(meta.slice(sketch.session.length + 2))) {
+    const session = `Session ${Number(sketch.session.replace("session-", ""))}. `;
+    if (!meta.startsWith(session) || !/^[A-Z]/.test(meta.slice(session.length))) {
       throw new Error(`${yearInfo.year} Lab description should start with a capital letter: "${meta}"`);
     }
   }
@@ -613,6 +483,7 @@ async function checkLab(browser, yearInfo) {
     await checkLabCallbacks(page, yearInfo, first.id);
     await page.evaluate(() => localStorage.clear());
     await checkLabInputIsolation(page, yearInfo, first.id);
+    await checkLabPastedCode(page, yearInfo, first.id);
     await page.evaluate(() => localStorage.clear());
     await page.close();
     await checkLabSavedEdits(context, yearInfo, first.id, second.id);
@@ -620,35 +491,6 @@ async function checkLab(browser, yearInfo) {
     await context.close();
   }
   await checkLabWithoutStorage(browser, yearInfo, first.id, second.id);
-}
-
-// --- Historical regression test ----------------------------------------------
-// Pinned to one known year/sketch instead of the generic discovery above,
-// because it checks one exact interaction (a mouse click recoloring the
-// canvas) that was true for this sketch when the Lab test was first written.
-// Future years are not required to reproduce this exact behavior; if this
-// fixture is ever removed, the check quietly skips instead of failing.
-async function checkBouncingBallLabRegression(browser) {
-  const year = "2025-2026";
-  const yearPath = path.join(root, "years", year);
-  if (!existsSync(path.join(yearPath, "web", "lab.html")) || !existsSync(path.join(yearPath, "web", "bouncing-ball", "sketch.js"))) {
-    return;
-  }
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  try {
-    await page.goto(site(`/years/${year}/web/lab.html?sketch=bouncing-ball`), { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("canvas", { timeout: 10000 });
-    const code = page.locator("#code");
-    await code.fill(`${await code.inputValue()}\nfunction mousePressed() { background(255, 0, 0); }`);
-    await page.locator("#run-button").click();
-    await page.waitForSelector("canvas", { timeout: 10000 });
-    if (!(await page.locator("#status").textContent()).includes("Your sketch is running")) {
-      throw new Error(`${year} bouncing-ball Lab regression: edited sketch did not report as running`);
-    }
-  } finally {
-    await context.close();
-  }
 }
 
 // --- Historical regression test ----------------------------------------------
@@ -790,140 +632,58 @@ async function checkParticlesFollowSafetyNet(browser) {
   }
 }
 
+async function checkLabErrors(browser) {
+  const page = await browser.newPage();
+  // Reset to course version asks before deleting edits.
+  page.on("dialog", (dialog) => dialog.accept());
+  const status = async () => (await page.locator("#status").textContent()) || "";
+  await openLab(page, liveSite, liveSite.data.lab.defaultSketch);
+  const code = page.locator("#code");
+  await runLabCode(page, `${await code.inputValue()}\nfunction draw() { background(0); }`);
+  if (!(await status()).includes("Your sketch is running")) throw new Error("Lab did not report the edited sketch as running");
+
+  // An error inside draw() happens on p5's own animation frame. The Lab must
+  // report it there, or the canvas freezes while the status says "running".
+  await code.fill(`${await code.inputValue()}\nfunction draw() { throw new Error("Smoke test draw error"); }`);
+  await page.locator("#run-button").click();
+  for (const wait of [500, 800]) {
+    await page.waitForTimeout(wait);
+    const text = await status();
+    if (!text.includes("Smoke test draw error") || text.includes("Your sketch is running")) {
+      throw new Error(`Lab did not keep reporting a runtime error thrown inside draw(): "${text}"`);
+    }
+  }
+  await page.locator("#reset-button").click();
+  await page.waitForTimeout(300);
+  if (!(await status()).includes("Your sketch is running")) throw new Error("Lab did not recover after Reset");
+  await page.close();
+}
+
+async function checkLabSketches(browser) {
+  const page = await browser.newPage();
+  await checkAllLabSketchesLoad(page, liveSite);
+  await page.close();
+}
+
 const { chromium } = await loadPlaywright();
 const browser = await chromium.launch();
-const page = await browser.newPage();
-// Reset to course version asks before deleting edits.
-page.on("dialog", (dialog) => dialog.accept());
 
 try {
-  const years = discoverYears();
-  if (!years.length) throw new Error("No published academic years found under years/ to test.");
+  const page = await browser.newPage();
+  await checkAddresses(page);
+  await page.close();
+  await checkHome(browser);
+  await checkPreviews(browser);
 
-  await page.goto(site("/"), { waitUntil: "domcontentloaded" });
-  await expectCount(page, "h1", 1, "homepage h1");
-  await expectHomeMetadata(page);
-
-  // Generic checks that apply to every published year, whether it is a
-  // mature year with course material or a freshly scaffolded empty one.
-  for (const yearInfo of years) {
-    const enhanced = await yearStructure(page, yearInfo.urlPath);
-    expectSectionOrder(enhanced, `${yearInfo.year} enhanced`);
-    if (enhanced.shortcutButtons.length) {
-      throw new Error(`${yearInfo.year} enhanced Slide Decks controls must not render per-session shortcut buttons`);
-    }
-
-    const noJs = await noJsYearStructure(browser, yearInfo.urlPath);
-    expectSectionOrder(noJs, `${yearInfo.year} no-JS`);
-
-    await checkCardCounts(page, yearInfo);
-    await checkSearch(page, yearInfo);
-    await expectSlideReader(page, yearInfo);
-    await checkSessionPdfPanel(page, yearInfo);
-
-    for (const viewport of viewports) {
-      await checkFallbackSlideList(browser, yearInfo, viewport);
-      await checkResponsiveSlideControls(page, yearInfo, viewport);
-    }
-  }
-
-  // Cross-year structural consistency: mature years (real sessions, sketches,
-  // and slides) should share the same shared-UI structure. An empty
-  // scaffolded year is not held to this - it has nothing to render yet.
-  const matureYears = years.filter((y) => y.sessionsCount > 0 && y.sketchesCount > 0 && y.slidesCount > 0);
-  if (matureYears.length > 1) {
-    const [reference, ...rest] = matureYears;
-    const referenceEnhanced = await yearStructure(page, reference.urlPath);
-    const referenceNoJs = await noJsYearStructure(browser, reference.urlPath);
-    for (const other of rest) {
-      const enhanced = await yearStructure(page, other.urlPath);
-      expectSameStructure(referenceEnhanced, enhanced, `Enhanced year page (${reference.year} vs ${other.year})`);
-      const noJs = await noJsYearStructure(browser, other.urlPath);
-      expectSameStructure(referenceNoJs, noJs, `No-JavaScript year page (${reference.year} vs ${other.year})`);
-    }
-  }
-
-  // Deep behavioral checks that need real course material: dynamically pick
-  // the newest year with the required feature instead of hard-coding one.
-  const animatedYear = findNewest(years, (y) => Boolean(findAnimatedSketch(y)));
-  if (animatedYear) {
-    const sketch = findAnimatedSketch(animatedYear);
-    await page.setViewportSize({ width: 1280, height: 720 });
-    await page.goto(site(animatedYear.urlPath), { waitUntil: "domcontentloaded" });
-    await page.locator('nav a[href="#web-sketches"]').click();
-    const card = page.locator(`[data-sketch-id="${sketch.id}"]`);
-    await card.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(1200);
-    const preview = card.locator("iframe");
-    if ((await preview.getAttribute("sandbox")) !== "allow-scripts") {
-      throw new Error(`${animatedYear.year} sketch preview iframe sandbox changed`);
-    }
-    await expectCanvasChanges(page.frameLocator(`[data-sketch-id="${sketch.id}"] iframe`).locator("canvas"), `${animatedYear.year} ${sketch.title} preview`);
-  } else {
-    console.warn("No animated sketch found across published years; skipping the canvas-animation check.");
-  }
-
-  const labYear = findNewest(years, (y) => y.hasLab);
-  if (labYear) {
-    const defaultSketchId = labYear.data.lab?.defaultSketch || labYear.data.sketches?.[0]?.id;
-    await page.goto(site(`${labYear.urlPath}web/lab.html${defaultSketchId ? `?sketch=${defaultSketchId}` : ""}`), { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("canvas", { timeout: 10000 });
-    const code = page.locator("#code");
-    await code.fill(`${await code.inputValue()}\nfunction draw() { background(0); }`);
-    await page.locator("#run-button").click();
-    await page.waitForSelector("canvas", { timeout: 10000 });
-    if (!(await page.locator("#status").textContent()).includes("Your sketch is running")) {
-      throw new Error(`${labYear.year} Lab did not report the edited sketch as running`);
-    }
-
-    // A runtime error thrown inside draw() happens on p5's own animation
-    // frame, outside the synchronous try/catch around sketch construction -
-    // assets/lab.js must catch it at the callback boundary instead, or the
-    // canvas freezes silently while the status bar keeps claiming the sketch
-    // is running. Deterministic because the thrown message is fixed by this
-    // test, not by inspecting console output.
-    await code.fill(`${await code.inputValue()}\nfunction draw() { throw new Error("Smoke test draw error"); }`);
-    await page.locator("#run-button").click();
-    await page.waitForTimeout(500);
-    const errorStatus = (await page.locator("#status").textContent()) || "";
-    if (!errorStatus.includes("Smoke test draw error") || errorStatus.includes("Your sketch is running")) {
-      throw new Error(`${labYear.year} Lab did not report a runtime error thrown inside draw(): "${errorStatus}"`);
-    }
-    await page.waitForTimeout(800);
-    const stillErrorStatus = (await page.locator("#status").textContent()) || "";
-    if (!stillErrorStatus.includes("Smoke test draw error") || stillErrorStatus.includes("Your sketch is running")) {
-      throw new Error(`${labYear.year} Lab falsely reported "running" again after a runtime error: "${stillErrorStatus}"`);
-    }
-    await page.locator("#reset-button").click();
-    await page.waitForTimeout(300);
-    if (!(await page.locator("#status").textContent()).includes("Your sketch is running")) {
-      throw new Error(`${labYear.year} Lab did not recover to "running" after Reset`);
-    }
-
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(site(labYear.urlPath), { waitUntil: "domcontentloaded" });
-    if (!(await page.locator('nav a[href="#lab"]').isVisible())) {
-      throw new Error(`${labYear.year} mobile year navigation is not visible`);
-    }
-
-    // Every sketch listed for this year should load cleanly in the Lab, not
-    // only the default one - this is what actually gets exercised when a
-    // session page links "Edit <sketch> in the Lab" for a non-default sketch.
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await checkAllLabSketchesLoad(page, labYear);
-  } else {
-    console.warn("No published year has a Lab page yet; skipping the Lab regression check.");
-  }
-
-  for (const yearInfo of years.filter((y) => y.hasLab)) {
-    await checkLab(browser, yearInfo);
-  }
-
-  await checkBouncingBallLabRegression(browser);
-  await checkMouseShapesReassignmentRegression(browser);
-  await checkBouncingBallStateRegression(browser);
-  await checkRecursiveTreeSafetyNet(browser);
-  await checkParticlesFollowSafetyNet(browser);
+  // These use separate browser contexts, so they can run side by side.
+  await Promise.all([checkEveryPage(browser), checkLabSketches(browser), checkLabErrors(browser)]);
+  await checkLab(browser, liveSite);
+  await Promise.all([
+    checkMouseShapesReassignmentRegression(browser),
+    checkBouncingBallStateRegression(browser),
+    checkRecursiveTreeSafetyNet(browser),
+    checkParticlesFollowSafetyNet(browser),
+  ]);
 
   console.log("Browser smoke test passed.");
 } finally {

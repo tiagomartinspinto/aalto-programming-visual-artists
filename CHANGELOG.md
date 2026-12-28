@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-28 (redesign, one live year)
+
+- Reworked every page while keeping the terminal look: words on the left, drawings on graph paper on the right, one main button per sketch. One stylesheet (`assets/site.css`) replaces six older ones.
+- The home page is now the course page, with a live sketch, the seven sessions with running previews, the projects and a p5.js/Processing table. The old 2026-2027 address forwards to it. All other 2026-2027 addresses are unchanged.
+- Worksheets are now pages, with the sketch running beside the steps and code shown as code. They are generated from the same text files, whose steps are unchanged; code words are marked with backticks. The text files stay at their old addresses.
+- Code words in the session and sketch texts are shown as code. "Session 04" is "Session 4" in worksheets and sketch comments too.
+- Session pages group the Lab, worksheet, sketch and Processing links by sketch. The Lab links to the worksheet.
+- Removed from the pages: search, tags, difficulty, durations, related sketches, the current-session panel, empty slide panels and "last updated" lines.
+- 2024-2025 and 2025-2026 moved unchanged to `archive/2024-2026/` with the shared files they use. They are no longer meant to be on the live site.
+- Project timing now reads the same everywhere: Brief 1 after Session 2, extendable to after Session 3; Brief 2 after Session 5, extendable to after Session 6. The old year page said "after Sessions 01-03" and "04-06".
+- Session and sketch pages are generated from `course-data.js` by `tools/build-pages.mjs`. `tools/build-site.mjs` collects only the public files in `_site/`. Checks, browser tests, the new-year tool and both workflows were updated to match, and `COURSE_INDEX.md` is no longer generated.
+- The Lab accepts sketches with a variable named `p`, reports errors from `async` functions, places sliders on the canvas, and explains pasted ``` marks, HTML pages, Processing code and blocked files from other websites.
+- Shortened the worksheet, session and project texts. Steps and requirements are the same.
+- Added rules for using AI to the projects page, and one AI step each to the Hover Grid, Shapes Function, Noise Grid and Particles Follow worksheets: check an answer, find every change, repair code in the wrong language, and write a precise request. All of them also work without an AI tool.
+- Previews stay still until Play for visitors who prefer reduced motion.
+- What the sketches and Processing files do is unchanged, and saved Lab edits still load.
+
 ## 2026-11-28 (Lab classroom fixes)
 
 - The Lab now calls every p5.js event callback a sketch defines (`mouseReleased`, `mouseDragged`, `keyReleased`, `touchStarted`, `windowResized`, and the rest), with the same error reporting as `setup()` and `draw()`.
