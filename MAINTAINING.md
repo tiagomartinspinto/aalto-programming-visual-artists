@@ -36,6 +36,8 @@ Add an entry to `sessions` in `course-data.js` with `id`, `title`,
 `description` (home page), `intro` (session page), `before`, `during` and
 `after`. Optional: `sketchNote`, `ideas` (teaching diagrams) and `slides`, a
 path such as `slides/session-01.pdf`, which adds a link to the session page.
+Also optional: `date` (`2027-03-02`) and `selfStudy`, a list of timed steps shown
+instead of "During class".
 Update the "Seven sessions" heading in `index.html` if the number changes.
 
 ## Adding a sketch

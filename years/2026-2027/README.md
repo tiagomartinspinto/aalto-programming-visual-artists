@@ -11,5 +11,5 @@ live site.
 - `projects/` holds the two briefs, the final project and how they are assessed.
 - `assets/teaching/` holds the diagrams on the session pages.
 
-After Session 7, class time is project studio rather than a new session. There
-are no slide decks for this year.
+After Session 7, class time is project studio rather than a new session. Only
+Session 3, a self-study session, has its slides on the site (`slides/`).

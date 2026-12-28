@@ -5,12 +5,14 @@
 // After a change, run npm run build and npm run check.
 window.COURSE_DATA = {
   year: "2026-2027",
+  classTime: "13.15-16.00",
   lab: {
     defaultSketch: "face-exercise",
   },
   sessions: [
     {
       id: "session-01",
+      date: "2027-03-02",
       title: "Drawing, Coordinates and First Functions",
       description: "Draw with coordinates, shapes, and color, then turn the drawing into one function that makes three faces.",
       intro: "Start with coordinates, shapes, and color. Then put a drawing inside a function, so you can use it again.",
@@ -28,6 +30,7 @@ window.COURSE_DATA = {
     },
     {
       id: "session-02",
+      date: "2027-03-03",
       title: "Variables, Mouse Input and Mapping",
       description: "Use variables, the mouse position, and `map()` to change color and movement.",
       intro: "In Session 1 you gave `drawFace()` its `x` and `y` yourself. Now `mouseX` and `mouseY` supply the position every frame, and `map()` turns it into color and movement.",
@@ -45,19 +48,32 @@ window.COURSE_DATA = {
     },
     {
       id: "session-03",
+      date: "2027-03-09",
       title: "Conditionals, Movement and State",
       description: "A sketch changes its own position every frame, and `if` statements decide when direction and color change.",
       intro: "Last session, the mouse changed values for you. Now the sketch changes its own position every frame, and `if` decides what happens next.",
-      before: "Open Bouncing Ball Color and watch it move and bounce for a minute. Nothing else to prepare.",
+      slides: "slides/session-03.pdf",
+      before: "Open the slides and keep them beside the Lab. There is no taught class this time. Work alone or with others, and finish before Session 4 on Wed 10 March.",
       during: "Run it, change the speed or the edge reaction, then cause the wrong-variable mistake on purpose, notice the behavior is wrong with no error message, and fix it.",
-      after: "Save a moving composition of your own. Write down one condition in your sketch and what it controls.",
+      // A session with selfStudy shows these steps instead of "During class".
+      selfStudy: [
+        { title: "Warm-up", minutes: 10, text: "Slides 4 and 5. Answer before you try anything. The answers are on slide 18." },
+        { title: "Hover Color", minutes: 35, text: "Read slide 6, then do the whole worksheet." },
+        { title: "Bouncing Ball Color", minutes: 55, text: "Read slides 8 to 11, then do Steps 1 to 8 of the worksheet." },
+        { title: "Break", minutes: 15, text: "Look at something that is not a screen." },
+        { title: "Break it on purpose", minutes: 20, text: "Do Step 9 of the Bouncing Ball Color worksheet. Then cause two of the errors on slide 15 and repair them. Slide 16 has a small question about Pong." },
+        { title: "Your own moving sketch", minutes: 25, text: "Start from one of today's sketches. Something moves by itself, and at least one `if` decides what happens next. It can grow into Brief 1." },
+        { title: "Write it down", minutes: 5, text: "One condition in your sketch and what it controls, and every question you still have." },
+      ],
+      after: "Bring your moving sketch, the condition you wrote down, your three sentences about Pong and your questions. Session 4 starts with them. If you are stuck for more than ten minutes, write the question down and go on.",
     },
     {
       id: "session-04",
+      date: "2027-03-10",
       title: "Loops, Grids and Waves",
       description: "Repeat a shape with one loop, build a grid that reacts with two, and make a wave with `sin()`.",
       intro: "Last session, one ball changed frame after frame. Now one block of code creates many shapes without writing the same drawing command again and again.",
-      before: "Open Loop Row and count the circles. Nothing else to prepare.",
+      before: "Finish the Session 3 self-study, and bring your moving sketch and your questions. Then open Loop Row and count the circles.",
       during: "Run each sketch, change a loop count or spacing, then mix up a row/column calculation on purpose, notice the grid distorts with no error message, and fix it. Finish with the last step of the Hover Grid worksheet: check an AI answer.",
       after: "Save a composition of your own made with repetition or waves. Write down what one loop in your sketch controls.",
       ideas: [
@@ -71,6 +87,7 @@ window.COURSE_DATA = {
     },
     {
       id: "session-05",
+      date: "2027-03-16",
       title: "Functions, Parameters and Generative Systems",
       description: "Call one function many times with different parameters and random values to build a generative system.",
       intro: "Last session, loops repeated a drawing instruction many times. Now we put a visual rule inside a function and change what it draws by giving it different values, as with `drawFace(x, y, diameter)` in Session 1.",
@@ -88,6 +105,7 @@ window.COURSE_DATA = {
     },
     {
       id: "session-06",
+      date: "2027-03-17",
       title: "Noise and Recursion",
       description: "Use `noise()` for smooth variation, and a function that calls itself to grow a branching tree.",
       intro: "Last session, you called your own functions to build a system. Now two short rules make complex pictures. `noise()` adds smooth variation to the grids from Session 4, and recursion lets a function call itself.",
@@ -112,6 +130,7 @@ window.COURSE_DATA = {
     },
     {
       id: "session-07",
+      date: "2027-03-23",
       title: "Arrays, Objects and Particles",
       description: "Store many moving particles in one array, each with its own position, speed, and lifetime.",
       intro: "Session 3 gave one ball its own `x`, `y`, and speed. Now one array holds many moving things, each with its own position, speed, and lifetime.",

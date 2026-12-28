@@ -8,7 +8,7 @@ import { livePath, liveYear, relative, root } from "./live-site.mjs";
 // list on the home page. With --check it only reports pages that are out of date.
 
 const checkOnly = process.argv.includes("--check");
-const { sessions, sketches } = loadCourseData(path.join(livePath, "course-data.js"));
+const { classTime, sessions, sketches } = loadCourseData(path.join(livePath, "course-data.js"));
 const stale = [];
 
 const html = (text) => String(text)
@@ -16,6 +16,25 @@ const html = (text) => String(text)
 // Text from the course data and worksheets marks code words with `backticks`.
 const rich = (text) => html(text).replace(/`([^`]+)`/g, "<code>$1</code>");
 const plain = (text) => String(text).replaceAll("`", "");
+// "2027-03-02" becomes "Tue 2 March", with the year if asked. A session without
+// a date shows none.
+function classDate(session, withYear = false) {
+  if (!session.date) return "";
+  const day = new Date(`${session.date}T00:00:00Z`);
+  const part = (options) => day.toLocaleDateString("en-GB", { ...options, timeZone: "UTC" });
+  const words = [part({ weekday: "short" }), part({ day: "numeric" }), part({ month: "long" })];
+  if (withYear) words.push(part({ year: "numeric" }));
+  return `<time datetime="${session.date}">${words.join(" ")}</time>`;
+}
+// The third line of the plan: a taught class, or timed steps for self-study.
+function duringPlan(session) {
+  if (!session.selfStudy) return `<h2>During class</h2>
+            <p>${rich(session.during)}</p>`;
+  return `<h2>Self-study plan</h2>
+            <ol class="study-steps">
+${session.selfStudy.map((step) => `              <li><strong>${rich(step.title)}</strong>, ${step.minutes} min. ${rich(step.text)}</li>`).join("\n")}
+            </ol>`;
+}
 const number = (session) => Number(session.id.replace("session-", ""));
 const sketchesIn = (session) => sketches.filter((sketch) => sketch.session === session.id);
 
@@ -75,7 +94,8 @@ function homeSession(session) {
           <div class="session-text">
             <span class="session-number" aria-hidden="true">${number(session)}</span>
             <h3><a href="${base}sessions/${session.id}/"><span class="visually-hidden">Session ${number(session)}: </span>${rich(session.title)}</a></h3>
-            <p>${rich(session.description)}</p>
+            <p>${rich(session.description)}</p>${session.date ? `
+            <p class="class-date">${classDate(session)}${session.selfStudy ? ", self-study" : ""}</p>` : ""}
           </div>
           <ul class="sketch-wall">
 ${sketchesIn(session).map((sketch) => `            <li style="--ratio: ${canvasRatio(sketch)}">
@@ -104,7 +124,8 @@ ${sessions.map((item) => `        <li><a href="../${item.id}/"${item === session
 
     <main id="session-content">
       <div class="page-head wide">
-        <h1>${html(session.title)}</h1>
+        <h1>${html(session.title)}</h1>${session.date ? `
+        <p class="class-date">${classDate(session, true)}${session.selfStudy ? ", self-study" : classTime ? `, ${html(classTime)}` : ""}</p>` : ""}
         <p class="lede">${rich(session.intro)}</p>${session.slides ? `
         <p><a href="${year}${session.slides}">Slides (PDF)</a></p>` : ""}
       </div>
@@ -112,15 +133,14 @@ ${sessions.map((item) => `        <li><a href="../${item.id}/"${item === session
       <div class="section split">
         <section class="plan" aria-label="Class plan">
           <div>
-            <h2>Before class</h2>
+            <h2>${session.selfStudy ? "Before you start" : "Before class"}</h2>
             <p>${rich(session.before)}</p>
           </div>
           <div>
-            <h2>During class</h2>
-            <p>${rich(session.during)}</p>
+            ${duringPlan(session)}
           </div>
           <div>
-            <h2>After class</h2>
+            <h2>${session.selfStudy ? "Bring to the next class" : "After class"}</h2>
             <p>${rich(session.after)}</p>
           </div>
           <button class="text-button" id="pause-sketches" type="button" hidden>Pause sketches</button>

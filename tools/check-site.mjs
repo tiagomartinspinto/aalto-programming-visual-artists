@@ -187,6 +187,8 @@ function checkCourseData(filePath) {
   for (const session of sessions) {
     requireFields(session, "session", ["id", "title", "description", "intro", "before", "during", "after"]);
     if (!/^session-\d{2}$/.test(session.id || "")) errors.push(`${rel} session id must look like session-01: ${session.id}`);
+    if (session.date && (!/^\d{4}-\d{2}-\d{2}$/.test(session.date) || Number.isNaN(Date.parse(session.date)))) errors.push(`${rel} session date must look like 2027-03-02: ${session.date}`);
+    for (const step of session.selfStudy || []) requireFields(step, `self-study step in ${session.id}`, ["title", "minutes", "text"]);
     if (session.slides) checkLocalTarget(filePath, session.slides);
     for (const idea of session.ideas || []) {
       requireFields(idea, `idea in ${session.id}`, ["title", "text", "image", "alt"]);

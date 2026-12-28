@@ -14,11 +14,8 @@ Current state and remaining work. For identity and principles see
 
 ## To do
 
-- **Before the redesign is published:** set Settings > Pages > Source to
-  "GitHub Actions". On 28 December 2026 it was "Deploy from a branch", which
-  publishes the whole repository, archive included.
-- **Teacher decisions:** scheduling and deadlines for each project stage, how
-  work is submitted, and any grading scale beyond the published framework.
+- **Teacher decisions:** deadlines for each project stage, how work is
+  submitted, and any grading scale beyond the published framework.
 - **Licence** for the original teaching material. None exists yet.
 - **Playwright update** proposed by Dependabot (1.60.0 to 1.62.1).
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28 (class dates)
+
+- Added the 2027 class dates and times to the home page, the session pages and the project studio section. Session dates come from `date` and `classTime` in `course-data.js`; the studio dates are written in the home and projects pages.
+- Session 3 (9 March) is self-study: its page has a timed plan and its slides, and Session 4 starts with the questions from it.
+
 ## 2026-12-28 (redesign, one live year)
 
 - Reworked every page while keeping the terminal look: words on the left, drawings on graph paper on the right, one main button per sketch. One stylesheet (`assets/site.css`) replaces six older ones.
