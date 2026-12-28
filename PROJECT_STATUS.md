@@ -14,7 +14,7 @@ Current state and remaining work. For identity and principles see
 
 ## To do
 
-- **Teacher decisions:** where students hand in their work, and any grading scale beyond the published framework.
+- **Teacher decision:** any grading scale beyond the published framework.
 - **Licence** for the original teaching material. None exists yet.
 - **Playwright update** proposed by Dependabot (1.60.0 to 1.62.1).
 

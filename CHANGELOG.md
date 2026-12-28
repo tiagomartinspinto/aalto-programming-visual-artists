@@ -4,7 +4,7 @@
 
 - Added the 2027 class dates and times to the home page, the session pages and the project studio section. Session dates come from `date` and `classTime` in `course-data.js`; the studio dates are written in the home and projects pages.
 - Session 3 (9 March) is self-study: its page has a timed plan and its slides, and Session 4 starts with the questions from it. It counts for attendance, with no classroom and no set time.
-- Gave the projects dates and made the briefs smaller: Brief 1 is due 16 March, Brief 2 is shown on 24 March (or 6 April) and the final project on 14 April. Briefs are studies made mostly in class, and the final project can be a brief taken further.
+- Gave the projects dates and made the briefs smaller: Brief 1 is due 16 March, Brief 2 is shown on 24 March (or 6 April) and the final project on 14 April. Briefs are studies made mostly in class, and the final project can be a brief taken further. Briefs are handed in on MyCourses.
 
 ## 2026-12-28 (redesign, one live year)
 
